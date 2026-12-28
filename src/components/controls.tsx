@@ -23,10 +23,12 @@ export function Label({
   ...props
 }: ComponentProps<typeof Text> & { strong?: boolean }) {
   const { rtl, fonts } = useDisplay();
+  // Android aligns to the start edge of the inherited layout direction.
+  // Forcing text-right here would mirror RTL paragraphs a second time.
   return (
     <Text
       {...props}
-      className={cn(rtl ? "text-right" : "text-left", "leading-7", className)}
+      className={cn("leading-7", className)}
       style={
         fonts
           ? { fontFamily: (rtl ? "Plex" : "Latin") + (strong ? "Bold" : "") }
