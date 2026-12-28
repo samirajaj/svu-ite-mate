@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
+import { accept, preview } from "../src/data/assessments.ts";
 import {
   migrate,
   addCourse,
@@ -18,7 +19,8 @@ function fixture() {
   const db = new DatabaseSync(":memory:");
   return {
     execAsync: async (sql: string) => db.exec(sql),
-    getAllAsync: async <T>(sql: string) => db.prepare(sql).all() as T[],
+    getAllAsync: async <T>(sql: string, ...args: (string | number)[]) =>
+      db.prepare(sql).all(...args) as T[],
     runAsync: async (sql: string, ...args: (string | number)[]) => {
       const r = db.prepare(sql).run(...args);
       return {
@@ -103,4 +105,60 @@ test("rescheduling, submission, simultaneous starts and scoped deletion", async 
   assert.equal((await loadPlan(db, "ar")).entries.length, 1);
   await removeCourse(db, 1);
   assert.equal((await loadPlan(db, "ar")).entries.length, 0);
+});
+const header =
+  "Ignore this private header\n#\talert\tAssessment\tStart Time\tEnd Time\tStatus\tAction\n";
+const checkRow =
+  "1\t\tITE_DEMO901_S80C1_C7_F81_final_2082-03-17_Region\t2082-03-17 10:30:00\t2082-03-17 11:45:00\tChecking\t";
+const archiveRow =
+  "2\t\tITE_MOCK700_C5_S80_assignment_1_2080-11-16\t2080-11-16 08:00:00\t2080-11-16 08:00:00\tArchive\t0.00";
+test("assessment preview isolates data and distinguishes zero from missing", async () => {
+  const db = fixture();
+  await migrate(db);
+  const plan = await loadPlan(db, "ar");
+  const input =
+    header + [checkRow, checkRow, archiveRow, "invalid row"].join("\n");
+  const result = preview(input, plan, "Asia/Damascus", 0);
+  assert.equal(result.skipped, 2);
+  assert.equal(result.candidates.length, 1);
+  assert.equal(result.candidates[0]?.term, "F81");
+  assert.equal(result.candidates[0]?.score, null);
+  assert.equal(result.archive[0]?.score, 0);
+  assert.equal(JSON.stringify(result).includes("private header"), false);
+  assert.equal((await loadPlan(db, "en")).entries.length, 0);
+  await accept(db, result.candidates);
+  const after = await loadPlan(db, "en");
+  assert.equal(after.entries.length, 1);
+  assert.equal(after.entries[0]?.location, "");
+  assert.equal(
+    preview(input, after, "Asia/Damascus", 0).candidates[0]?.reason,
+    "existing",
+  );
+  await assert.rejects(accept(db, result.candidates));
+});
+test("conflicts and an interrupted batch never overwrite a saved exam", async () => {
+  const db = fixture();
+  await migrate(db);
+  const plan = await loadPlan(db, "en");
+  const conflict = preview(
+    header + checkRow + "\n" + checkRow.replace("10:30", "11:00"),
+    plan,
+    "UTC",
+    0,
+  );
+  assert.equal(conflict.candidates[0]?.reason, "conflict");
+  await assert.rejects(accept(db, conflict.candidates));
+  const candidate = preview(header + checkRow, plan, "UTC", 0).candidates[0]!;
+  await assert.rejects(accept(db, [candidate, candidate]));
+  assert.equal((await loadPlan(db, "ar")).courses.length, 0);
+  assert.throws(() => preview(checkRow, plan, "UTC", 0));
+  assert.equal(
+    preview(
+      header + checkRow.replace("2082-03-17", "2082-03-15"),
+      plan,
+      "UTC",
+      0,
+    ).candidates.length,
+    0,
+  );
 });

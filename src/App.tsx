@@ -18,6 +18,8 @@ import { IBMPlexSans_600SemiBold } from "@expo-google-fonts/ibm-plex-sans/600Sem
 import { Action, Display, IconAction, Label } from "./components/controls";
 import { CourseForm, EventForm } from "./components/editors";
 import { Agenda } from "./components/Agenda";
+import { ImportForm } from "./components/ImportForm";
+import { accept } from "./data/assessments";
 import { copy } from "./copy";
 import { colors } from "./theme";
 import {
@@ -37,7 +39,7 @@ import {
 
 const deviceLocale: Locale =
   getLocales()[0]?.languageCode === "ar" ? "ar" : "en";
-type Screen = "home" | "course" | { course: Course; entry?: Entry };
+type Screen = "home" | "course" | "import" | { course: Course; entry?: Entry };
 type Mutation = (db: SQLiteDatabase) => Promise<{ changes: number }>;
 
 export default function App() {
@@ -192,16 +194,29 @@ export default function App() {
                     <Label>{t.loading}</Label>
                   )
                 ) : screen === "home" ? (
-                  <Agenda
+                  <>
+                    <Action
+                      variant="outline"
+                      onPress={() => setScreen("import")}
+                    >
+                      {rtl ? "استيراد الامتحانات" : "Import exams"}
+                    </Action>
+                    <Agenda
+                      plan={plan}
+                      addCourse={() => setScreen("course")}
+                      open={(course, entry) => setScreen({ course, entry })}
+                      remove={confirm}
+                      toggle={(entry) =>
+                        void commit((d) =>
+                          setSubmitted(d, entry.id, !entry.completed),
+                        )
+                      }
+                    />
+                  </>
+                ) : screen === "import" ? (
+                  <ImportForm
                     plan={plan}
-                    addCourse={() => setScreen("course")}
-                    open={(course, entry) => setScreen({ course, entry })}
-                    remove={confirm}
-                    toggle={(entry) =>
-                      void commit((d) =>
-                        setSubmitted(d, entry.id, !entry.completed),
-                      )
-                    }
+                    save={(rows) => void commit((d) => accept(d, rows), true)}
                   />
                 ) : screen === "course" ? (
                   <CourseForm
