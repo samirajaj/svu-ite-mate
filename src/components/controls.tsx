@@ -79,7 +79,9 @@ export function Action({
 }: Omit<ComponentProps<typeof Button>, "children"> & { children: string }) {
   return (
     <Button {...props}>
-      <Label strong>{children}</Label>
+      <Label strong className="shrink text-center">
+        {children}
+      </Label>
     </Button>
   );
 }

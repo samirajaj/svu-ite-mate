@@ -4,6 +4,7 @@ import type { Plan, Entry, Course } from "../data/planner";
 import { upcoming, simultaneous } from "../data/planner";
 import { Label, IconAction, Action, useDisplay } from "./controls";
 import { cn } from "../lib/utils";
+import { Meetings, Venue } from "./UniversityDetails";
 
 type Props = {
   plan: Plan;
@@ -99,6 +100,7 @@ export function Agenda({ plan, addCourse, open, remove, toggle }: Props) {
           {entry.zone}
           {entry.location ? " · " + entry.location : ""}
         </Label>
+        <Venue location={entry.location} />
         {featured && (
           <Label strong className="text-primary">
             {countdown}
@@ -157,6 +159,12 @@ export function Agenda({ plan, addCourse, open, remove, toggle }: Props) {
                 <Label className="text-sm text-muted-foreground">
                   {course.code} · {course.term}
                 </Label>
+                {course.section && (
+                  <Label className="text-sm">{course.section}</Label>
+                )}
+                {course.sessions?.length ? (
+                  <Meetings sessions={course.sessions} />
+                ) : null}
               </View>
               <IconAction
                 icon="calendar"

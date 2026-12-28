@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
+import { fixture } from "./fixture.ts";
 import { accept, preview } from "../src/data/assessments.ts";
 import {
   migrate,
@@ -15,21 +15,6 @@ import {
   removeEntry,
 } from "../src/data/planner.ts";
 
-function fixture() {
-  const db = new DatabaseSync(":memory:");
-  return {
-    execAsync: async (sql: string) => db.exec(sql),
-    getAllAsync: async <T>(sql: string, ...args: (string | number)[]) =>
-      db.prepare(sql).all(...args) as T[],
-    runAsync: async (sql: string, ...args: (string | number)[]) => {
-      const r = db.prepare(sql).run(...args);
-      return {
-        changes: Number(r.changes),
-        lastInsertRowId: Number(r.lastInsertRowid),
-      };
-    },
-  } as Parameters<typeof migrate>[0];
-}
 const course = { term: " f٢٥ ", code: "test۱۰۱", name: "مصطلحات" };
 const exam = {
   courseId: 1,
@@ -71,7 +56,7 @@ test("a failed migration rolls back and newer versions are left alone", async ()
     ).length,
     0,
   );
-  await db.execAsync("PRAGMA user_version = 3");
+  await db.execAsync("PRAGMA user_version = 4");
   await assert.rejects(migrate(db), /Unsupported/);
 });
 test("rejects orphan, malformed and duplicate events", async () => {

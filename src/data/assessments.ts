@@ -1,5 +1,11 @@
 import { resolveLocalTime } from "../shared/time.ts";
-import { addCourse, saveEntry, type Plan } from "./planner.ts";
+import { addCourse, saveEntry, type Plan, type Database } from "./planner.ts";
+import {
+  timetable,
+  saveClass,
+  type ClassCandidate,
+  type Status,
+} from "./university.ts";
 
 type Row = {
   code: string;
@@ -12,9 +18,15 @@ type Row = {
   score: number | null;
   kind: string;
   status: string;
+  location: string;
+  section?: string;
 };
-export type Candidate = Row & { reason: "ready" | "existing" | "conflict" };
-type Database = Parameters<typeof addCourse>[0];
+export type Candidate = Row & {
+  type: "exam";
+  reason: Status;
+  fillVenue?: number;
+};
+export type Selection = Candidate | ClassCandidate;
 
 function parseRow(line: string, zone: string): Row | null {
   const fields = line.split("\t").map((x) => x.trim());
@@ -48,6 +60,7 @@ function parseRow(line: string, zone: string): Row | null {
     term: match[2]!,
     kind: match[3]!,
     status,
+    location: "",
     time,
     start,
     finish,
@@ -68,7 +81,7 @@ export function preview(text: string, plan: Plan, zone: string, now: number) {
   if (header < 0 || lines.length > 600) throw new Error("Unrecognized table");
   let skipped = 0,
     archived = 0;
-  const candidates: Candidate[] = [];
+  const rows: Row[] = [];
   const archive: Row[] = [];
   for (const line of lines.slice(header + 1)) {
     if (!line.trim() || line.startsWith("Copyright")) continue;
@@ -86,11 +99,29 @@ export function preview(text: string, plan: Plan, zone: string, now: number) {
       skipped++;
       continue;
     }
+    rows.push(row);
+  }
+  return { ...matchExams(rows, plan, skipped), archived, archive };
+}
+
+export function previewTimetable(text: string, plan: Plan, zone: string) {
+  const { rows, skipped } = timetable(text, zone);
+  return { ...matchExams(rows, plan, skipped), archived: 0 };
+}
+
+function matchExams(rows: Row[], plan: Plan, skipped: number) {
+  const candidates: Candidate[] = [];
+  for (const row of rows) {
     const prior = candidates.find(
       (c) => c.term === row.term && c.code === row.code,
     );
     if (prior) {
-      if (prior.start !== row.start || prior.end !== row.end)
+      if (
+        prior.start !== row.start ||
+        prior.end !== row.end ||
+        prior.location !== row.location ||
+        prior.section !== row.section
+      )
         prior.reason = "conflict";
       skipped++;
       continue;
@@ -101,37 +132,84 @@ export function preview(text: string, plan: Plan, zone: string, now: number) {
     const existing = plan.entries.filter(
       (e) => e.courseId === course?.id && e.kind === "exam",
     );
-    const reason = existing.some(
+    const same = existing.find(
       (e) => e.time === row.time && e.endTime === row.finish,
-    )
-      ? "existing"
-      : existing.length
-        ? "conflict"
-        : "ready";
-    candidates.push({ ...row, reason });
+    );
+    const fillVenue =
+      same && !same.location && row.location ? same.id : undefined;
+    let reason: Status = existing.length ? "conflict" : "ready";
+    if (same && existing.length === 1) {
+      if (fillVenue) reason = "ready";
+      else if (!row.location || row.location === same.location)
+        reason = "existing";
+    }
+    if (row.section && course?.section && course.section !== row.section)
+      reason = "conflict";
+    candidates.push({
+      type: "exam",
+      ...row,
+      reason,
+      fillVenue: reason === "ready" ? fillVenue : undefined,
+    });
   }
-  return { candidates, archived, skipped, archive };
+  return { candidates, skipped };
 }
 
-// No raw input, grade, instructor, personal header or center guess crosses this boundary.
-export async function accept(db: Database, rows: Candidate[]) {
+// Only selected academic fields and explicitly opted-in instructor details are saved.
+export async function accept(db: Database, rows: Selection[]) {
   if (!rows.length || rows.some((row) => row.reason !== "ready"))
     throw new Error("Preview needs review");
   await db.execAsync("BEGIN IMMEDIATE");
   try {
     for (const row of rows) {
+      if (row.type === "class") {
+        await saveClass(db, row);
+        continue;
+      }
       await addCourse(db, { term: row.term, code: row.code, name: row.code });
-      const [course] = await db.getAllAsync<{ id: number }>(
-        "SELECT id FROM registrations WHERE term=? AND code=?",
+      const [course] = await db.getAllAsync<{
+        id: number;
+        section: string | null;
+      }>(
+        "SELECT id,section FROM registrations WHERE term=? AND code=?",
         row.term,
         row.code,
       );
       if (!course) throw new Error("Missing registration");
-      const existing = await db.getAllAsync(
+      if (row.section) {
+        if (course.section && course.section !== row.section)
+          throw new Error("Section changed");
+        if (!course.section)
+          await db.runAsync(
+            "UPDATE registrations SET section=? WHERE id=?",
+            row.section,
+            course.id,
+          );
+      }
+      const existing = await db.getAllAsync<{ id: number }>(
         "SELECT id FROM events WHERE courseId=? AND kind='exam'",
         course.id,
       );
-      if (existing.length || resolveLocalTime(row.start, row.zone) !== row.time)
+      if (
+        row.fillVenue &&
+        existing.length === 1 &&
+        existing[0]?.id === row.fillVenue
+      ) {
+        const saved = await db.runAsync(
+          "UPDATE events SET location=? WHERE id=? AND time=? AND endTime=? AND location=''",
+          row.location,
+          row.fillVenue,
+          row.time,
+          row.finish,
+        );
+        if (!saved.changes) throw new Error("Location changed");
+        continue;
+      }
+      if (
+        row.fillVenue ||
+        existing.length ||
+        resolveLocalTime(row.start, row.zone) !== row.time
+      )
         throw new Error("Preview changed");
       await saveEntry(db, {
         courseId: course.id,
@@ -139,7 +217,7 @@ export async function accept(db: Database, rows: Candidate[]) {
         time: row.time,
         endTime: row.finish,
         zone: row.zone,
-        location: "",
+        location: row.location,
         title: row.code,
       });
     }

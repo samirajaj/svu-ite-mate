@@ -18,7 +18,7 @@ import { IBMPlexSans_600SemiBold } from "@expo-google-fonts/ibm-plex-sans/600Sem
 import { Action, Display, IconAction, Label } from "./components/controls";
 import { CourseForm, EventForm } from "./components/editors";
 import { Agenda } from "./components/Agenda";
-import { ImportForm } from "./components/ImportForm";
+import { UniversityImport } from "./components/UniversityImport";
 import { accept } from "./data/assessments";
 import { copy } from "./copy";
 import { colors } from "./theme";
@@ -199,7 +199,7 @@ export default function App() {
                       variant="outline"
                       onPress={() => setScreen("import")}
                     >
-                      {rtl ? "استيراد الامتحانات" : "Import exams"}
+                      {rtl ? "استيراد جدول" : "Import a table"}
                     </Action>
                     <Agenda
                       plan={plan}
@@ -214,7 +214,7 @@ export default function App() {
                     />
                   </>
                 ) : screen === "import" ? (
-                  <ImportForm
+                  <UniversityImport
                     plan={plan}
                     save={(rows) => void commit((d) => accept(d, rows), true)}
                   />

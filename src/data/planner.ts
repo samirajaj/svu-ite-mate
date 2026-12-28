@@ -1,9 +1,20 @@
 import type { SQLiteDatabase } from "expo-sqlite";
+import type { Session } from "./university.ts";
 
-type Database = Pick<SQLiteDatabase, "execAsync" | "getAllAsync" | "runAsync">;
+export type Database = Pick<
+  SQLiteDatabase,
+  "execAsync" | "getAllAsync" | "runAsync"
+>;
 export type Locale = "ar" | "en";
 export type Theme = "light" | "dark" | "system";
-export type Course = { id: number; term: string; code: string; name: string };
+export type Course = {
+  id: number;
+  term: string;
+  code: string;
+  name: string;
+  section?: string | null;
+  sessions?: Session[];
+};
 export type Entry = {
   id: number;
   courseId: number;
@@ -27,8 +38,12 @@ export async function migrate(db: Database) {
   const [version] = await db.getAllAsync<{ user_version: number }>(
     "PRAGMA user_version",
   );
-  if (version?.user_version === 2) return;
-  if (version?.user_version !== 0 && version?.user_version !== 1)
+  if (version?.user_version === 3) return;
+  if (
+    version?.user_version !== 0 &&
+    version?.user_version !== 1 &&
+    version?.user_version !== 2
+  )
     throw new Error("Unsupported database version");
   await db.execAsync("BEGIN IMMEDIATE");
   try {
@@ -52,9 +67,19 @@ export async function migrate(db: Database) {
         theme TEXT NOT NULL CHECK(theme IN ('light','dark','system'))
       );
     `);
-    await db.execAsync(`
+    if (version.user_version < 2)
+      await db.execAsync(`
       ALTER TABLE events ADD COLUMN endTime INTEGER CHECK(endTime IS NULL OR endTime > time);
-      PRAGMA user_version = 2;
+    `);
+    await db.execAsync(`
+      ALTER TABLE registrations ADD COLUMN section TEXT;
+      CREATE TABLE sessions (
+        courseId INTEGER NOT NULL REFERENCES registrations(id) ON DELETE CASCADE,
+        day TEXT NOT NULL, start TEXT NOT NULL, end TEXT NOT NULL,
+        tutor TEXT NOT NULL, contact TEXT NOT NULL,
+        PRIMARY KEY(courseId,day,start,end,tutor,contact)
+      );
+      PRAGMA user_version = 3;
       COMMIT;
     `);
   } catch (error) {
@@ -64,14 +89,22 @@ export async function migrate(db: Database) {
 }
 
 export async function loadPlan(db: Database, locale: Locale): Promise<Plan> {
+  const sessions = await db.getAllAsync<Session & { courseId: number }>(
+    "SELECT * FROM sessions ORDER BY day,start,tutor",
+  );
   const [settings] = await db.getAllAsync<Preferences>(
     "SELECT locale, theme FROM preferences",
   );
   return {
     preferences: settings ?? { locale, theme: "system" },
-    courses: await db.getAllAsync<Course>(
-      "SELECT * FROM registrations ORDER BY id DESC",
-    ),
+    courses: (
+      await db.getAllAsync<Course>(
+        "SELECT * FROM registrations ORDER BY id DESC",
+      )
+    ).map((course) => ({
+      ...course,
+      sessions: sessions.filter((s) => s.courseId === course.id),
+    })),
     entries: await db.getAllAsync<Entry>(
       "SELECT * FROM events ORDER BY time, id",
     ),
