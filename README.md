@@ -9,12 +9,14 @@ Independent open-source project by Samir Ajaj. No affiliation with or endorsemen
 
 ## Current preview
 
-| Task                  | Supported behavior                                                                                                                                     |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Organize a term       | Enter a course code and name once per term. Repeated courses in other terms stay separate.                                                             |
-| Plan dates            | Add exams, assignment deadlines and lectures. See the next event, local countdown and overlapping dates. Edit or delete a date, and track submissions. |
-| Import selected exams | Paste a supported tab-separated assessment table, verify its time zone and review each candidate. Conflicts require manual review.                     |
-| Personalize           | Switch between Arabic and English and choose system, light or dark appearance. Keep preferences and records in SQLite.                                 |
+| Task            | Supported behavior                                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Organize a term | Enter a course code and name once per term. Repeated courses in other terms stay separate.                                                             |
+| Plan dates      | Add exams, assignment deadlines and lectures. See the next event, local countdown and overlapping dates. Edit or delete a date, and track submissions. |
+| Import classes  | Review sections and weekly session times from My Classes. Instructor details are optional and excluded by default.                                     |
+| Import exams    | Paste an Assessment or Exam Time Table report, confirm the source time zone and select individual exams. Fill an empty venue on a matching exam.       |
+| Check a venue   | View cached addresses for three directory entries. Confirm your assignment with the university.                                                        |
+| Personalize     | Switch between Arabic and English and choose system, light or dark appearance. Keep preferences and records in SQLite.                                 |
 
 Use fictional data when trying the preview. Backups, reminders, verified grade calculations, a complete center directory and university integrations are pending. Confirm every official date and result with SVU.
 
@@ -27,7 +29,7 @@ npm ci
 npm run android
 ```
 
-The local preview package is `me.samirajaj.svuitemate.preview`. No university credentials or project server are required. See the [database and paste format](docs/database.md) for a fictional input.
+The local preview package is `me.samirajaj.svuitemate.preview`. No university credentials or project server are required. Try the [three fictional tables](docs/database.md) in any order. Select **Import a table**, choose the report and paste the matching block. Review the candidates before saving.
 
 ## Verify a change
 
