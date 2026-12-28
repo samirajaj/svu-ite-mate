@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "SVU ITE Mate",
+    "slug": "svu-ite-mate",
+    "version": "0.1.0",
+    "platforms": ["android"],
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "me.samirajaj.svuitemate.preview",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "plugins": ["expo-font", "expo-sqlite", "expo-localization"],
+    "updates": {
+      "enabled": false
+    }
+  }
+}
