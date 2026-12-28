@@ -1,7 +1,47 @@
 # SVU ITE Mate
 
-An offline-first Android companion for Information Technology Engineering students at the Syrian Virtual University. See the [discovery review](docs/discovery/README.md) for evidence and open questions.
+[![Quality](https://github.com/samirajaj/svu-ite-mate/actions/workflows/quality.yml/badge.svg)](https://github.com/samirajaj/svu-ite-mate/actions/workflows/quality.yml)
+[![License](https://img.shields.io/badge/license-MIT-075c60)](LICENSE)
+
+An offline-first Android companion for Information Technology Engineering students at the Syrian Virtual University. Keep courses, deadlines and exam times together without a university login or cloud account.
 
 Independent open-source project by Samir Ajaj. No affiliation with or endorsement by the university. No production release is available.
+
+## Current preview
+
+| Task                  | Supported behavior                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Organize a term       | Enter a course code and name once per term. Repeated courses in other terms stay separate.                                                             |
+| Plan dates            | Add exams, assignment deadlines and lectures. See the next event, local countdown and overlapping dates. Edit or delete a date, and track submissions. |
+| Import selected exams | Paste a supported tab-separated assessment table, verify its time zone and review each candidate. Conflicts require manual review.                     |
+| Personalize           | Switch between Arabic and English and choose system, light or dark appearance. Keep preferences and records in SQLite.                                 |
+
+Use fictional data when trying the preview. Backups, reminders, verified grade calculations, a complete center directory and university integrations are pending. Confirm every official date and result with SVU.
+
+## Run locally
+
+Use Node.js 26.13.0, npm and the Android SDK with a compatible JDK. Have an emulator running or a developer device connected. The Expo development build uses Metro.
+
+```sh
+npm ci
+npm run android
+```
+
+The local preview package is `me.samirajaj.svuitemate.preview`. No university credentials or project server are required. See the [database and paste format](docs/database.md) for a fictional input.
+
+## Verify a change
+
+```sh
+npm run check
+npx expo install --check
+npm audit --omit=dev
+npm run build:android
+```
+
+The checks run Prettier, ESLint, strict TypeScript and Node tests with SQLite. The final command exports a production JavaScript bundle and assets. GitHub Actions additionally runs native Android assembly. See [device and release checks](docs/verification.md) for the remaining evidence required before distribution.
+
+## Engineering
+
+React Native and Expo provide the Android runtime. React Native Reusables and NativeWind provide the interface primitives. [Architecture](docs/adr/001-android-pilot.md) · [Academic research](docs/discovery/sources.md) · [Roadmap](docs/discovery/product.md) · [Changelog](CHANGELOG.md) · [Public website repository](https://github.com/samirajaj/svu-ite-mate-web)
 
 [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
