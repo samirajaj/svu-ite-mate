@@ -27,17 +27,24 @@ def capture(name):
     (IMAGES / f"{name}.png").write_bytes(result)
 
 
-def wait_for(label, seconds=45):
+def wait_for(label, seconds=45, field_index=None):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         try:
-            shell("uiautomator", "dump", "/sdcard/window.xml")
+            if "dumped" not in shell("uiautomator", "dump", "/sdcard/window.xml").lower():
+                time.sleep(1)
+                continue
             root = ET.fromstring(adb("exec-out", "cat", "/sdcard/window.xml"))
         except (subprocess.CalledProcessError, ET.ParseError, subprocess.TimeoutExpired):
             time.sleep(1)
             continue
-        for node in root.iter("node"):
-            if node.get("package") != APP:
+        nodes = [n for n in root.iter("node") if n.get("package") == APP]
+        if field_index is not None:
+            fields = [n for n in nodes if n.get("class") == "android.widget.EditText"]
+            if len(fields) > field_index:
+                return fields[field_index]
+        for node in nodes:
+            if field_index is not None:
                 continue
             if label in (node.get("text"), node.get("content-desc")):
                 return node
@@ -45,10 +52,33 @@ def wait_for(label, seconds=45):
     raise RuntimeError(f"Expected control was unavailable ({label})")
 
 
-def tap(label):
-    control = wait_for(label)
+def tap(label, field_index=None):
+    control = wait_for(label, field_index=field_index)
     left, top, right, bottom = map(int, re.findall(r"\d+", control.attrib["bounds"]))
     shell("input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+
+def fill(index, value):
+    tap("Text field", field_index=index)
+    time.sleep(0.6)
+    shell("input", "text", value)
+    time.sleep(0.5)
+    if "mInputShown=true" in shell("dumpsys", "input_method"):
+        shell("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(0.5)
+
+
+def add_example():
+    tap("Add course")
+    fill(0, "S80")
+    fill(1, "DEMO901")
+    fill(2, "Networks")
+    tap("Save")
+    tap("Add date Networks")
+    fill(0, "Practice")
+    fill(1, "Campus")
+    tap("Save")
+    wait_for("Practice")
 
 
 def launch():
@@ -70,21 +100,25 @@ def verify():
     try:
         launch()
         wait_for("Add course", 80)
+        time.sleep(2)
         capture("home-en")
         tap("Import a table")
         wait_for("My Classes")
         capture("import-en")
         shell("input", "keyevent", "KEYCODE_BACK")
+        add_example()
+        capture("schedule-en")
         tap("العربية")
-        wait_for("إضافة مقرر")
-        capture("home-ar")
+        wait_for("جدولي")
         shell("am", "force-stop", APP)
         launch()
-        wait_for("إضافة مقرر")
+        wait_for("جدولي")
+        wait_for("Practice")
+        capture("schedule-ar")
         tap("استيراد جدول")
         wait_for("My Classes")
         capture("import-ar")
-        print("Offline launch, navigation, RTL switch and persistence passed")
+        print("Offline launch, course, exam, RTL switch and persistence passed")
     except Exception:
         capture("failure")
         # Never send a UI hierarchy or the full system log to CI.

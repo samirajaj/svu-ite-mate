@@ -8,7 +8,7 @@ Run `npm run check`, `npx expo install --check` and `npm run build:android` afte
 
 ## Emulator coverage
 
-The [Android smoke test](../.github/workflows/android-smoke.yml) runs on relevant main-branch changes or by manual dispatch. It builds a temporary x86_64 APK with bundled JavaScript and the generated debug key. The runner starts a clean Android 15 emulator, installs the preview, enables airplane mode and disables Wi-Fi and mobile data. The [script](../tests/android_smoke.py) checks cold launch, the import screen, switching to Arabic, and preference persistence after a forced stop.
+The [Android smoke test](../.github/workflows/android-smoke.yml) runs on relevant main-branch changes or by manual dispatch. It builds a temporary x86_64 APK with bundled JavaScript and the generated debug key. The runner starts a clean Android 15 emulator, installs the preview, enables airplane mode and disables Wi-Fi and mobile data. The [script](../tests/android_smoke.py) checks cold launch, the import screen, creating a fictional registration and exam, switching to Arabic, and persistence of both records and language after a forced stop.
 
 Only screenshots from that disposable emulator are retained for three days. No APK, database or view hierarchy is uploaded. Review screenshots before using them in documentation. The workflow does not validate a physical phone, production signing, or backup recovery.
 
