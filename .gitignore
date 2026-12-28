@@ -4,6 +4,8 @@ android/
 ios/
 dist/
 coverage/
+preview-images/
+__pycache__/
 *.log
 *.tsbuildinfo
 .env*
