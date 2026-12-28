@@ -150,6 +150,9 @@ export function EventForm({
             title,
             location,
             time: date.getTime(),
+            endTime: entry?.endTime
+              ? date.getTime() + entry.endTime - entry.time
+              : null,
             zone: entry && entry.time === date.getTime() ? entry.zone : zone,
           })
         }

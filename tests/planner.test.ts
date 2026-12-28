@@ -71,7 +71,7 @@ test("a failed migration rolls back and newer versions are left alone", async ()
     ).length,
     0,
   );
-  await db.execAsync("PRAGMA user_version = 2");
+  await db.execAsync("PRAGMA user_version = 3");
   await assert.rejects(migrate(db), /Unsupported/);
 });
 test("rejects orphan, malformed and duplicate events", async () => {
@@ -130,6 +130,7 @@ test("assessment preview isolates data and distinguishes zero from missing", asy
   const after = await loadPlan(db, "en");
   assert.equal(after.entries.length, 1);
   assert.equal(after.entries[0]?.location, "");
+  assert.equal(after.entries[0]!.endTime! - after.entries[0]!.time, 75 * 60000);
   assert.equal(
     preview(input, after, "Asia/Damascus", 0).candidates[0]?.reason,
     "existing",

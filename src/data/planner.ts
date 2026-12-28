@@ -10,6 +10,7 @@ export type Entry = {
   kind: "exam" | "assignment" | "lecture";
   title: string;
   time: number;
+  endTime?: number | null;
   zone: string;
   location: string;
   completed: number;
@@ -26,12 +27,13 @@ export async function migrate(db: Database) {
   const [version] = await db.getAllAsync<{ user_version: number }>(
     "PRAGMA user_version",
   );
-  if (version?.user_version === 1) return;
-  if (version?.user_version !== 0)
+  if (version?.user_version === 2) return;
+  if (version?.user_version !== 0 && version?.user_version !== 1)
     throw new Error("Unsupported database version");
   await db.execAsync("BEGIN IMMEDIATE");
   try {
-    await db.execAsync(`
+    if (version.user_version === 0)
+      await db.execAsync(`
       CREATE TABLE registrations (
         id INTEGER PRIMARY KEY, term TEXT NOT NULL, code TEXT NOT NULL, name TEXT NOT NULL,
         UNIQUE(term, code)
@@ -49,7 +51,10 @@ export async function migrate(db: Database) {
         locale TEXT NOT NULL CHECK(locale IN ('ar','en')),
         theme TEXT NOT NULL CHECK(theme IN ('light','dark','system'))
       );
-      PRAGMA user_version = 1;
+    `);
+    await db.execAsync(`
+      ALTER TABLE events ADD COLUMN endTime INTEGER CHECK(endTime IS NULL OR endTime > time);
+      PRAGMA user_version = 2;
       COMMIT;
     `);
   } catch (error) {
@@ -110,7 +115,7 @@ export async function saveEntry(
   db: Database,
   entry: Omit<Entry, "id" | "completed"> & { id?: number },
 ) {
-  const { courseId, kind, time, zone, id } = entry;
+  const { courseId, kind, time, zone, id, endTime = null } = entry;
   const title = entry.title.trim(),
     location = entry.location.trim();
   if (
@@ -118,29 +123,35 @@ export async function saveEntry(
     title.length > 100 ||
     location.length > 140 ||
     !Number.isSafeInteger(time) ||
+    (endTime !== null &&
+      (!Number.isSafeInteger(endTime) ||
+        endTime <= time ||
+        !Number.isFinite(new Date(endTime).getTime()))) ||
     !Number.isFinite(new Date(time).getTime())
   )
     throw new Error("Invalid entry");
   new Intl.DateTimeFormat("en", { timeZone: zone });
   if (id !== undefined)
     return db.runAsync(
-      "UPDATE events SET title=?, time=?, zone=?, location=? WHERE id=? AND courseId=? AND kind=?",
+      "UPDATE events SET title=?, time=?, zone=?, location=?, endTime=? WHERE id=? AND courseId=? AND kind=?",
       title,
       time,
       zone,
       location,
+      endTime,
       id,
       courseId,
       kind,
     );
   return db.runAsync(
-    "INSERT INTO events(courseId,kind,title,time,zone,location) VALUES (?,?,?,?,?,?) ON CONFLICT DO NOTHING",
+    "INSERT INTO events(courseId,kind,title,time,zone,location,endTime) VALUES (?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
     courseId,
     kind,
     title,
     time,
     zone,
     location,
+    endTime,
   );
 }
 export function setSubmitted(db: Database, id: number, submitted: boolean) {
@@ -165,7 +176,11 @@ export function simultaneous(entries: Entry[], event: Entry) {
     !event.completed &&
     entries.some(
       (other) =>
-        other.id !== event.id && !other.completed && event.time === other.time,
+        other.id !== event.id &&
+        !other.completed &&
+        (event.time === other.time ||
+          (event.time < (other.endTime ?? other.time + 1) &&
+            other.time < (event.endTime ?? event.time + 1))),
     )
   );
 }

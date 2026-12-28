@@ -86,6 +86,16 @@ export function Agenda({ plan, addCourse, open, remove, toggle }: Props) {
           })}
         </Label>
         <Label className="text-sm text-muted-foreground">
+          {entry.endTime
+            ? "– " +
+              new Date(entry.endTime).toLocaleString(locale, {
+                dateStyle: "short",
+                timeStyle: "short",
+                timeZone: entry.zone,
+                hour12: false,
+              }) +
+              " · "
+            : null}
           {entry.zone}
           {entry.location ? " · " + entry.location : ""}
         </Label>
@@ -94,7 +104,9 @@ export function Agenda({ plan, addCourse, open, remove, toggle }: Props) {
             {countdown}
           </Label>
         )}
-        {entry.time < now && !entry.completed && <Label>{t.past}</Label>}
+        {(entry.endTime ?? entry.time) < now && !entry.completed && (
+          <Label>{t.past}</Label>
+        )}
         {simultaneous(plan.entries, entry) && (
           <Label className="text-destructive">{t.collision}</Label>
         )}

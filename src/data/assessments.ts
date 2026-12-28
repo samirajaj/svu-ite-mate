@@ -6,6 +6,7 @@ type Row = {
   term: string;
   start: string;
   end: string;
+  finish: number;
   time: number;
   zone: string;
   score: number | null;
@@ -49,6 +50,7 @@ function parseRow(line: string, zone: string): Row | null {
     status,
     time,
     start,
+    finish,
     end,
     zone,
     score: raw === "" ? null : Number(raw),
@@ -99,7 +101,9 @@ export function preview(text: string, plan: Plan, zone: string, now: number) {
     const existing = plan.entries.filter(
       (e) => e.courseId === course?.id && e.kind === "exam",
     );
-    const reason = existing.some((e) => e.time === row.time)
+    const reason = existing.some(
+      (e) => e.time === row.time && e.endTime === row.finish,
+    )
       ? "existing"
       : existing.length
         ? "conflict"
@@ -133,6 +137,7 @@ export async function accept(db: Database, rows: Candidate[]) {
         courseId: course.id,
         kind: "exam",
         time: row.time,
+        endTime: row.finish,
         zone: row.zone,
         location: "",
         title: row.code,

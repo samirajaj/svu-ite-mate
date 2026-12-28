@@ -105,7 +105,8 @@ export function ImportForm({
                 {row.code} · {row.term}
               </Label>
               <Label>
-                {row.start.replace("T", " ")} · {row.zone}
+                {row.start.replace("T", " ")} – {row.end.replace("T", " ")} ·{" "}
+                {row.zone}
               </Label>
               {row.reason === "ready" ? (
                 <Action
