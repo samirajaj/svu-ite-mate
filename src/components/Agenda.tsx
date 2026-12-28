@@ -8,13 +8,21 @@ import { Meetings, Venue } from "./UniversityDetails";
 
 type Props = {
   plan: Plan;
+  importTable: () => void;
   addCourse: () => void;
   open: (course: Course, entry?: Entry) => void;
   remove: (item: Course | Entry) => void;
   toggle: (entry: Entry) => void;
 };
 
-export function Agenda({ plan, addCourse, open, remove, toggle }: Props) {
+export function Agenda({
+  plan,
+  importTable,
+  addCourse,
+  open,
+  remove,
+  toggle,
+}: Props) {
   const { t, locale } = useDisplay();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -122,10 +130,21 @@ export function Agenda({ plan, addCourse, open, remove, toggle }: Props) {
   };
   return (
     <>
-      <Label role="heading" strong className="text-3xl leading-[48px]">
-        {t.today}
-      </Label>
-      <Label className="text-sm text-muted-foreground">{t.local}</Label>
+      <View className="flex-row items-center gap-2 py-2">
+        <View className="flex-1">
+          <Label role="heading" strong className="text-3xl leading-[48px]">
+            {t.today}
+          </Label>
+          <Label className="text-sm text-muted-foreground">{t.local}</Label>
+        </View>
+        {plan.courses.length > 0 && (
+          <IconAction
+            icon="download"
+            label={t.importTable}
+            onPress={importTable}
+          />
+        )}
+      </View>
       {next && (
         <>
           <Label strong>{t.next}</Label>
@@ -133,12 +152,17 @@ export function Agenda({ plan, addCourse, open, remove, toggle }: Props) {
         </>
       )}
       {!plan.courses.length ? (
-        <View className="gap-4 rounded-2xl bg-secondary p-5">
+        <View className="gap-4 rounded-3xl bg-secondary p-5">
           <Label strong className="text-2xl leading-10">
             {t.empty}
           </Label>
           <Label>{t.intro}</Label>
-          <Action onPress={addCourse}>{t.add}</Action>
+          <View className="gap-3">
+            <Action onPress={importTable}>{t.importTable}</Action>
+            <Action variant="outline" onPress={addCourse}>
+              {t.add}
+            </Action>
+          </View>
         </View>
       ) : (
         <>

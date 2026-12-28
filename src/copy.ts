@@ -1,10 +1,11 @@
 export const copy = {
   en: {
+    importTable: "Import a table",
     today: "My schedule",
     courses: "Courses",
-    empty: "Start with a course",
+    empty: "Start your semester",
     intro:
-      "Choose a term and enter the course code from your timetable. Your records stay on this phone.",
+      "Copy your classes or exam dates from the university portal. You can also add a course by hand.",
     add: "Add course",
     term: "Term",
     code: "Course code",
@@ -42,7 +43,7 @@ export const copy = {
     dark: "Dark",
     system: "System",
     theme: "Appearance",
-    local: "Personal entries · Stored on this device",
+    local: "Saved on this phone",
     hours: "h",
     minutes: "min",
     days: "days",
@@ -51,11 +52,12 @@ export const copy = {
     now: "Now",
   },
   ar: {
+    importTable: "استيراد جدول",
     today: "جدولي",
     courses: "المقررات",
-    empty: "ابدأ بإضافة مقرر",
+    empty: "ابدأ فصلك الدراسي",
     intro:
-      "حدّد الفصل وأدخل رمز المقرر من جدولك الجامعي. تبقى سجلاتك على هذا الهاتف.",
+      "انسخ مقرراتك أو مواعيد امتحاناتك من بوابة الجامعة. يمكنك أيضاً إضافة مقرر يدوياً.",
     add: "إضافة مقرر",
     term: "الفصل",
     code: "رمز المقرر",
@@ -92,7 +94,7 @@ export const copy = {
     dark: "داكن",
     system: "النظام",
     theme: "المظهر",
-    local: "إدخال شخصي · محفوظ على هذا الجهاز",
+    local: "محفوظ على هذا الهاتف",
     hours: "ساعة",
     minutes: "د",
     days: "يوم",

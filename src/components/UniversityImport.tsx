@@ -57,7 +57,7 @@ export function UniversityImport({
   plan: Plan;
   save: (rows: Selection[]) => void;
 }) {
-  const { rtl } = useDisplay();
+  const { rtl, t } = useDisplay();
   const [report, setReport] = useState<Report>("My Classes");
   const [text, setText] = useState("");
   const [zone, setZone] = useState("");
@@ -91,7 +91,7 @@ export function UniversityImport({
     return (
       <>
         <Label strong className="text-2xl leading-10">
-          {rtl ? "استيراد جدول" : "Import a table"}
+          {t.importTable}
         </Label>
         <View className="flex-row flex-wrap gap-2">
           {reports.map((value) => (

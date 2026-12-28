@@ -194,25 +194,18 @@ export default function App() {
                     <Label>{t.loading}</Label>
                   )
                 ) : screen === "home" ? (
-                  <>
-                    <Action
-                      variant="outline"
-                      onPress={() => setScreen("import")}
-                    >
-                      {rtl ? "استيراد جدول" : "Import a table"}
-                    </Action>
-                    <Agenda
-                      plan={plan}
-                      addCourse={() => setScreen("course")}
-                      open={(course, entry) => setScreen({ course, entry })}
-                      remove={confirm}
-                      toggle={(entry) =>
-                        void commit((d) =>
-                          setSubmitted(d, entry.id, !entry.completed),
-                        )
-                      }
-                    />
-                  </>
+                  <Agenda
+                    plan={plan}
+                    importTable={() => setScreen("import")}
+                    addCourse={() => setScreen("course")}
+                    open={(course, entry) => setScreen({ course, entry })}
+                    remove={confirm}
+                    toggle={(entry) =>
+                      void commit((d) =>
+                        setSubmitted(d, entry.id, !entry.completed),
+                      )
+                    }
+                  />
                 ) : screen === "import" ? (
                   <UniversityImport
                     plan={plan}
