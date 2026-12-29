@@ -6,11 +6,17 @@
 
 An offline-first Android companion for Information Technology Engineering students at the Syrian Virtual University. Keep courses, deadlines and exam times together without a university login or cloud account.
 
-Independent open-source project by Samir Ajaj. No affiliation with or endorsement by the university. No production release is available.
+Independent open-source project by Samir Ajaj. No affiliation with or endorsement by the university.
 
-See the [public website](https://github.com/samirajaj/svu-ite-mate-web) and the [visual identity and usage notes](docs/visual-identity.md).
+[Website](https://svu-ite-mate.vercel.app) · [Download the latest Android APK](https://github.com/samirajaj/svu-ite-mate/releases/latest/download/SVU-ITE-Mate.apk) · [@samirajaj](https://github.com/samirajaj)
 
-## Current preview
+## Install on Android
+
+Download **SVU-ITE-Mate.apk** from the [latest release](https://github.com/samirajaj/svu-ite-mate/releases/latest). Compare its SHA-256 digest with the checksum attached to that release. Install future versions over the current installation to preserve your records. Uninstalling clears local records. Keep copies of your original timetables.
+
+The [signed Android 15 test](https://github.com/samirajaj/svu-ite-mate/actions/runs/52499730543) covers a clean offline installation and an upgrade from a signed test build. See [verification](docs/verification.md) for the signing certificate and physical device limitations.
+
+## App screens
 
 | Schedule                                                  | Event editor                                                 | Report picker                                          |
 | --------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------ |
@@ -32,7 +38,7 @@ Captured with fictional records on a clean Android 15 emulator. The [offline tes
 | Check a venue   | View cached addresses for three directory entries. Confirm your assignment with the university.                                                        |
 | Personalize     | Switch between Arabic and English and choose system, light or dark appearance. Keep preferences and records in SQLite.                                 |
 
-Use fictional data when trying the preview. Backups, reminders, verified grade calculations, a complete center directory and university integrations are pending. Confirm every official date and result with SVU.
+Backups, reminders, verified grade calculations, a complete center directory and university integrations are pending. Confirm every official date and result with SVU.
 
 ## Run locally
 
@@ -54,10 +60,10 @@ npm audit --omit=dev
 npm run build:android
 ```
 
-The checks run Prettier, ESLint, strict TypeScript and Node tests with SQLite. The final command exports a production JavaScript bundle and assets. GitHub Actions additionally runs native Android assembly. See [device and release checks](docs/verification.md) for the remaining evidence required before distribution.
+The checks run Prettier, ESLint, strict TypeScript and Node tests with SQLite. The final command exports a production JavaScript bundle and assets. GitHub Actions additionally runs native Android assembly. See [device and release checks](docs/verification.md) for the release process and coverage.
 
 ## Engineering
 
-React Native and Expo provide the Android runtime. React Native Reusables and NativeWind provide the interface primitives. [Architecture](docs/adr/001-android-pilot.md) · [Academic research](docs/discovery/sources.md) · [Roadmap](docs/discovery/product.md) · [Changelog](CHANGELOG.md) · [Public website repository](https://github.com/samirajaj/svu-ite-mate-web)
+React Native and Expo provide the Android runtime. React Native Reusables and NativeWind provide the interface primitives. [Architecture](docs/adr/001-android-pilot.md) · [Academic research](docs/discovery/sources.md) · [Roadmap](docs/discovery/product.md) · [Visual identity](docs/visual-identity.md) · [Changelog](CHANGELOG.md) · [Public website repository](https://github.com/samirajaj/svu-ite-mate-web)
 
 [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
