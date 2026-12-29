@@ -10,6 +10,7 @@ module.exports = {
     extend: {
       colors: {
         gold: "rgb(var(--gold) / <alpha-value>)",
+        sand: "#ebd086",
         brass: "#b2a260",
         ocean: "#005a82",
         deep: "#072d47",

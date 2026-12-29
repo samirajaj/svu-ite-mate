@@ -69,7 +69,8 @@ export function IconAction({
   label,
   inverse = false,
   ...props
-}: ComponentProps<typeof Button> & { inverse?: boolean } & {
+}: ComponentProps<typeof Button> & {
+  inverse?: boolean;
   icon: ComponentProps<typeof Feather>["name"];
   label: string;
 }) {
@@ -89,10 +90,24 @@ export function IconAction({
 }
 export function Action({
   children,
+  icon,
   ...props
-}: Omit<ComponentProps<typeof Button>, "children"> & { children: string }) {
+}: Omit<ComponentProps<typeof Button>, "children"> & {
+  children: string;
+  icon?: ComponentProps<typeof Feather>["name"];
+}) {
+  const { ink, dark } = useDisplay();
+  const iconColor =
+    !props.variant || props.variant === "default"
+      ? dark
+        ? "#052337"
+        : "#ffffff"
+      : ink;
   return (
-    <Button {...props}>
+    <Button accessibilityLabel={children} {...props}>
+      {icon && (
+        <Feather name={icon} size={19} color={iconColor} accessible={false} />
+      )}
       <Label strong className="shrink text-center">
         {children}
       </Label>

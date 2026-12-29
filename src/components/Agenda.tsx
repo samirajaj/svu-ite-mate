@@ -4,6 +4,7 @@ import type { Plan, Entry, Course } from "../data/planner";
 import { upcoming, simultaneous } from "../data/planner";
 import { Label, IconAction, Action, useDisplay } from "./controls";
 import { cn } from "../lib/utils";
+import { Detail } from "./Identity";
 import { Meetings, Venue } from "./UniversityDetails";
 
 type Props = {
@@ -55,73 +56,109 @@ export function Agenda({
   const row = (entry: Entry, featured: boolean) => {
     const course = courses.get(entry.courseId);
     if (!course) return null;
+    const day = (when: number) =>
+      new Date(when).toLocaleDateString(locale, {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: entry.zone,
+      });
+    const clock = (when: number) =>
+      new Date(when).toLocaleTimeString(locale, {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: entry.zone,
+        hourCycle: "h23",
+      });
+    const ends = entry.endTime
+      ? " – " +
+        (day(entry.time) === day(entry.endTime)
+          ? ""
+          : day(entry.endTime) + " · ") +
+        clock(entry.endTime)
+      : "";
     return (
       <View
         key={entry.id}
         className={cn(
-          "gap-1 py-4",
-          featured ? "rounded-2xl bg-secondary px-4" : "border-t border-border",
+          "gap-2",
+          featured
+            ? "rounded-xl border-t-4 border-brass bg-deep px-5 pb-5 pt-2"
+            : "border-t border-border py-4",
         )}
       >
-        <View className="flex-row items-center gap-1">
-          <Label className="flex-1 text-sm text-muted-foreground">
+        <View className="flex-row items-center">
+          <Label
+            className={cn(
+              "flex-1 text-sm",
+              featured ? "text-frost" : "text-muted-foreground",
+            )}
+          >
             {t[entry.kind]} · {course.code} · {course.term}
           </Label>
           <IconAction
+            inverse={featured}
             icon="edit-2"
             label={t.edit + " " + entry.title}
             onPress={() => open(course, entry)}
           />
           <IconAction
+            inverse={featured}
             icon="trash-2"
             label={t.remove + " " + entry.title}
             onPress={() => remove(entry)}
           />
         </View>
-        <Label strong className="text-xl leading-8">
-          {entry.title}
-        </Label>
-        <Label>{course.name}</Label>
-        <Label strong>
-          {new Date(entry.time).toLocaleString(locale, {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            timeZone: entry.zone,
-            hour12: false,
-          })}
-        </Label>
-        <Label className="text-sm text-muted-foreground">
-          {entry.endTime
-            ? "– " +
-              new Date(entry.endTime).toLocaleString(locale, {
-                dateStyle: "short",
-                timeStyle: "short",
-                timeZone: entry.zone,
-                hour12: false,
-              }) +
-              " · "
-            : null}
-          {entry.zone}
-          {entry.location ? " · " + entry.location : ""}
-        </Label>
-        <Venue location={entry.location} />
-        {featured && (
-          <Label strong className="text-primary">
-            {countdown}
+        <View className="gap-0.5 pb-2">
+          <Label
+            strong
+            className={cn("text-2xl leading-10", featured && "text-white")}
+          >
+            {entry.title}
           </Label>
+          {course.name !== entry.title && (
+            <Label
+              className={featured ? "text-frost" : "text-muted-foreground"}
+            >
+              {course.name}
+            </Label>
+          )}
+        </View>
+        <Detail featured={featured} icon="calendar">
+          {day(entry.time)}
+        </Detail>
+        <Detail featured={featured} icon="clock">
+          {clock(entry.time) + ends + " · " + entry.zone}
+        </Detail>
+        {entry.location !== "" && (
+          <Detail featured={featured} icon="map-pin">
+            {entry.location}
+          </Detail>
+        )}
+        <Venue location={entry.location} featured={featured} />
+        {featured && (
+          <View className="mt-2 flex-row flex-wrap items-center justify-between gap-2 border-t border-ocean pt-3">
+            <Label className="text-frost">{t.remaining}</Label>
+            <Label strong className="text-lg text-sand">
+              {countdown}
+            </Label>
+          </View>
         )}
         {(entry.endTime ?? entry.time) < now && !entry.completed && (
           <Label>{t.past}</Label>
         )}
         {simultaneous(plan.entries, entry) && (
-          <Label className="text-destructive">{t.collision}</Label>
+          <Label strong className={featured ? "text-sand" : "text-destructive"}>
+            {t.collision}
+          </Label>
         )}
         {entry.kind === "assignment" && (
-          <Action variant="outline" onPress={() => toggle(entry)}>
+          <Action
+            variant="outline"
+            icon={entry.completed ? "rotate-ccw" : "check"}
+            onPress={() => toggle(entry)}
+          >
             {entry.completed ? t.done + " · " + t.undo : t.submit}
           </Action>
         )}
@@ -132,7 +169,11 @@ export function Agenda({
     <>
       <View className="flex-row items-center gap-2 py-2">
         <View className="flex-1">
-          <Label role="heading" strong className="text-3xl leading-[48px]">
+          <Label
+            role="heading"
+            display
+            className="text-3xl leading-[52px] text-primary"
+          >
             {t.today}
           </Label>
           <Label className="text-sm text-muted-foreground">{t.local}</Label>
@@ -147,19 +188,23 @@ export function Agenda({
       </View>
       {next && (
         <>
-          <Label strong>{t.next}</Label>
+          <Label strong className="text-gold">
+            {t.next}
+          </Label>
           {row(next, true)}
         </>
       )}
       {!plan.courses.length ? (
-        <View className="gap-4 rounded-3xl bg-secondary p-5">
-          <Label strong className="text-2xl leading-10">
+        <View className="gap-4 border-t-4 border-brass rounded-xl bg-secondary p-5">
+          <Label display className="text-2xl leading-10">
             {t.empty}
           </Label>
           <Label>{t.intro}</Label>
           <View className="gap-3">
-            <Action onPress={importTable}>{t.importTable}</Action>
-            <Action variant="outline" onPress={addCourse}>
+            <Action icon="download" onPress={importTable}>
+              {t.importTable}
+            </Action>
+            <Action icon="plus" variant="outline" onPress={addCourse}>
               {t.add}
             </Action>
           </View>
@@ -167,7 +212,7 @@ export function Agenda({
       ) : (
         <>
           <View className="flex-row items-center justify-between">
-            <Label strong className="text-xl">
+            <Label display className="text-2xl leading-10 text-primary">
               {t.courses}
             </Label>
             <IconAction icon="plus" label={t.add} onPress={addCourse} />
@@ -206,7 +251,7 @@ export function Agenda({
       )}
       {plan.entries.length > (next ? 1 : 0) && (
         <>
-          <Label strong className="text-xl">
+          <Label display className="text-2xl leading-10 text-primary">
             {t.rest}
           </Label>
           {plan.entries.filter((e) => e !== next).map((e) => row(e, false))}

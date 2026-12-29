@@ -2,6 +2,7 @@ export const copy = {
   en: {
     importTable: "Import a table",
     today: "My schedule",
+    remaining: "Time left",
     courses: "Courses",
     empty: "Start your semester",
     intro:
@@ -54,6 +55,7 @@ export const copy = {
   ar: {
     importTable: "استيراد جدول",
     today: "جدولي",
+    remaining: "الوقت المتبقي",
     courses: "المقررات",
     empty: "ابدأ فصلك الدراسي",
     intro:

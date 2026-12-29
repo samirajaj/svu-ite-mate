@@ -20,6 +20,7 @@ import { SourceSans3_400Regular } from "@expo-google-fonts/source-sans-3/400Regu
 import { SourceSans3_600SemiBold } from "@expo-google-fonts/source-sans-3/600SemiBold";
 import { Action, Display, IconAction, Label } from "./components/controls";
 import { CourseForm, EventForm } from "./components/editors";
+import { Wordmark } from "./components/Identity";
 import { Agenda } from "./components/Agenda";
 import { UniversityImport } from "./components/UniversityImport";
 import { accept } from "./data/assessments";
@@ -141,10 +142,11 @@ export default function App() {
           <SafeAreaView className="flex-1">
             <ScrollView
               key={typeof screen === "string" ? screen : "event"}
+              showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
             >
               <View className="mx-auto w-full max-w-2xl gap-4 px-5 pb-12 pt-3">
-                <View className="flex-row items-center gap-1">
+                <View className="flex-row items-center gap-1 border-b border-brass pb-3">
                   {screen !== "home" && (
                     <IconAction
                       icon={rtl ? "arrow-right" : "arrow-left"}
@@ -152,9 +154,7 @@ export default function App() {
                       onPress={() => setScreen("home")}
                     />
                   )}
-                  <Label strong className="flex-1 text-primary">
-                    SVU ITE Mate
-                  </Label>
+                  <Wordmark />
                   {plan && (
                     <>
                       <IconAction

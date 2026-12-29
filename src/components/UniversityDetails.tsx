@@ -3,13 +3,22 @@ import { checkedOn, findCenter } from "../data/centers";
 import { days, type Session } from "../data/university";
 import { Label, useDisplay } from "./controls";
 
-export function Venue({ location }: { location: string }) {
+export function Venue({
+  location,
+  featured = false,
+}: {
+  location: string;
+  featured?: boolean;
+}) {
+  const noteStyle = featured
+    ? "text-sm text-frost"
+    : "text-sm text-muted-foreground";
   const { rtl } = useDisplay();
   const center = findCenter(location);
   if (!center) {
     if (!location.includes("/")) return null;
     return (
-      <Label className="text-sm text-muted-foreground">
+      <Label className={noteStyle}>
         {rtl
           ? "العنوان غير متحقق منه. راجع دليل الجامعة."
           : "Address unverified. Check the SVU directory."}
@@ -18,8 +27,10 @@ export function Venue({ location }: { location: string }) {
   }
   return (
     <View>
-      <Label>{rtl ? center.ar : center.en}</Label>
-      <Label className="text-sm text-muted-foreground">
+      <Label className={featured ? "text-white" : ""}>
+        {rtl ? center.ar : center.en}
+      </Label>
+      <Label className={noteStyle}>
         {rtl ? "دليل الجامعة · آخر مراجعة" : "SVU directory · checked"}{" "}
         {checkedOn}
       </Label>
