@@ -1,0 +1,87 @@
+name: Verify signed Android release
+on:
+  workflow_dispatch:
+    inputs:
+      draft_id:
+        description: Numeric ID of the private release draft
+        required: true
+        type: string
+      apk_sha256:
+        description: SHA-256 of the locally verified universal APK
+        required: true
+        type: string
+      rehearsal_sha256:
+        description: SHA-256 of the locally verified upgrade fixture
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    # GitHub requires push access to see drafts. This job only reads two assets.
+    # Never check out or run repository code with this token.
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch signed packages by digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.draft_id }}
+          APK: ${{ inputs.apk_sha256 }}
+          FIXTURE: ${{ inputs.rehearsal_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$DRAFT" =~ ^[0-9]+$ && "$APK" =~ ^[0-9a-f]{64}$ && "$FIXTURE" =~ ^[0-9a-f]{64}$ ]]
+          base="repos/$GITHUB_REPOSITORY/releases"
+          gh api "$base/$DRAFT" > draft.json
+          jq -e '.draft and .tag_name == "v0.1.0"' draft.json
+          for name in SVU-ITE-Mate.apk rehearsal.apk; do
+            id=$(jq -er --arg name "$name" '.assets[] | select(.name == $name) | .id' draft.json)
+            gh api -H 'Accept: application/octet-stream' "$base/assets/$id" > "$name"
+          done
+          printf '%s  %s\n' "$APK" SVU-ITE-Mate.apk "$FIXTURE" rehearsal.apk | sha256sum -c -
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: signed-test-inputs
+          path: "*.apk"
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  offline:
+    needs: stage
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: signed-test-inputs
+          path: signed
+      - name: Allow the runner to use KVM
+        run: |
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: TEST_SIGNED_RELEASE=1 python3 tests/android_smoke.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: release-screens
+          path: preview-images/*.png
+          retention-days: 3
+          if-no-files-found: warn

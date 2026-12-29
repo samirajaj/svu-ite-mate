@@ -7,7 +7,8 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
-APP = "me.samirajaj.svuitemate.preview"
+RELEASE = os.getenv("TEST_SIGNED_RELEASE") == "1"
+APP = "me.samirajaj.svuitemate" + ("" if RELEASE else ".preview")
 IMAGES = Path("preview-images")
 
 
@@ -128,8 +129,10 @@ def launch():
 def verify():
     if os.getenv("GITHUB_ACTIONS") != "true" or shell("getprop", "ro.kernel.qemu") != "1":
         raise RuntimeError("Requires a disposable hosted emulator")
-    apk, = Path("android/app/build/outputs/apk/release").glob("*.apk")
-    adb("install", str(apk), timeout=120)
+    if RELEASE:
+        apk = Path("signed/SVU-ITE-Mate.apk")
+    else:
+        apk, = Path("android/app/build/outputs/apk/release").glob("*.apk")
     IMAGES.mkdir()
     shell("cmd", "connectivity", "airplane-mode", "enable")
     shell("svc", "wifi", "disable")
@@ -138,6 +141,23 @@ def verify():
         raise RuntimeError("Airplane mode was not enabled")
 
     try:
+        if RELEASE:
+            adb("install", "signed/rehearsal.apk", timeout=180)
+            launch()
+            wait_for("Add course", 80)
+            add_example()
+            tap("العربية")
+            wait_for("جدولي")
+            shell("am", "force-stop", APP)
+            adb("install", "-r", str(apk), timeout=180)
+            launch()
+            wait_for("جدولي", 80)
+            wait_for("Midterm")
+            if "versionCode=2 " not in shell("dumpsys", "package", APP):
+                raise RuntimeError("Upgrade did not install the expected version")
+            print("Upgrade preserved the language and exam")
+            adb("uninstall", APP, timeout=60)
+        adb("install", str(apk), timeout=180)
         launch()
         wait_for("Add course", 80)
         time.sleep(2)
