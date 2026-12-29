@@ -11,10 +11,13 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { getLocales } from "expo-localization";
 import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 import { useFonts } from "expo-font";
-import { IBMPlexSansArabic_400Regular } from "@expo-google-fonts/ibm-plex-sans-arabic/400Regular";
-import { IBMPlexSansArabic_600SemiBold } from "@expo-google-fonts/ibm-plex-sans-arabic/600SemiBold";
-import { IBMPlexSans_400Regular } from "@expo-google-fonts/ibm-plex-sans/400Regular";
-import { IBMPlexSans_600SemiBold } from "@expo-google-fonts/ibm-plex-sans/600SemiBold";
+import * as SplashScreen from "expo-splash-screen";
+import { Cinzel_600SemiBold } from "@expo-google-fonts/cinzel/600SemiBold";
+import { NotoNaskhArabic_700Bold } from "@expo-google-fonts/noto-naskh-arabic/700Bold";
+import { NotoSansArabic_400Regular } from "@expo-google-fonts/noto-sans-arabic/400Regular";
+import { NotoSansArabic_600SemiBold } from "@expo-google-fonts/noto-sans-arabic/600SemiBold";
+import { SourceSans3_400Regular } from "@expo-google-fonts/source-sans-3/400Regular";
+import { SourceSans3_600SemiBold } from "@expo-google-fonts/source-sans-3/600SemiBold";
 import { Action, Display, IconAction, Label } from "./components/controls";
 import { CourseForm, EventForm } from "./components/editors";
 import { Agenda } from "./components/Agenda";
@@ -37,18 +40,25 @@ import {
   type Locale,
 } from "./data/planner";
 
+void SplashScreen.preventAutoHideAsync();
+
 const deviceLocale: Locale =
   getLocales()[0]?.languageCode === "ar" ? "ar" : "en";
 type Screen = "home" | "course" | "import" | { course: Course; entry?: Entry };
 type Mutation = (db: SQLiteDatabase) => Promise<{ changes: number }>;
 
 export default function App() {
-  const [fonts] = useFonts({
-    Plex: IBMPlexSansArabic_400Regular,
-    PlexBold: IBMPlexSansArabic_600SemiBold,
-    Latin: IBMPlexSans_400Regular,
-    LatinBold: IBMPlexSans_600SemiBold,
+  const [fonts, fontError] = useFonts({
+    Arabic: NotoSansArabic_400Regular,
+    ArabicBold: NotoSansArabic_600SemiBold,
+    Latin: SourceSans3_400Regular,
+    LatinBold: SourceSans3_600SemiBold,
+    Naskh: NotoNaskhArabic_700Bold,
+    Roman: Cinzel_600SemiBold,
   });
+  useEffect(() => {
+    if (fonts || fontError) SplashScreen.hide();
+  }, [fonts, fontError]);
   const [plan, setPlan] = useState<Plan>();
   const db = useRef<SQLiteDatabase | null>(null);
   const [error, setError] = useState(false);

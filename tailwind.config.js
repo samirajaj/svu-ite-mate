@@ -9,6 +9,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        gold: "rgb(var(--gold) / <alpha-value>)",
+        brass: "#b2a260",
+        ocean: "#005a82",
+        deep: "#072d47",
+        frost: "#d4edf9",
         primary: pair("primary"),
         secondary: pair("secondary"),
         accent: pair("accent"),
