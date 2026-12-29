@@ -1,0 +1,51 @@
+name: Android release build
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release/android-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      EXPO_NO_TELEMETRY: "1"
+      SVU_ANDROID_RELEASE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26.13.0
+          cache: npm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: node scripts/prepare-release.mjs
+      - name: Assemble unsigned APKs
+        working-directory: android
+        run: |
+          set -euo pipefail
+          mkdir ../unsigned
+          output=app/build/outputs/apk/release/app-release-unsigned.apk
+          bash gradlew :app:assembleRelease --max-workers=2
+          cp "$output" ../unsigned/universal.apk
+          bash gradlew :app:assembleRelease --max-workers=2 -Prehearsal -PreactNativeArchitectures=x86_64
+          cp "$output" ../unsigned/rehearsal.apk
+          cd ../unsigned
+          sha256sum *.apk | tee SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unsigned-android
+          path: unsigned/
+          compression-level: 0
+          retention-days: 2
+          if-no-files-found: error
