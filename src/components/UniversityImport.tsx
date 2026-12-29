@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
-import { Action, Label, Field, useDisplay } from "./controls";
+import { Action, IconAction, Label, Field, useDisplay } from "./controls";
 import { Button } from "./ui/button";
 import { ChoiceField, type Choice } from "./ChoiceField";
 import { Meetings, Venue } from "./UniversityDetails";
@@ -265,66 +265,69 @@ export function UniversityImport({
         {rtl ? "مستبعد أو غير صالح" : "Skipped or invalid"} ·{" "}
         {batch.skipped + batch.archived}
       </Label>
-      {batch.candidates.map((row) => (
-        <View
-          key={row.term + "/" + row.code}
-          className="gap-2 border-t border-border pt-4"
+      {batch.candidates.map((row) => {
+        const checked = selected.includes(row);
+        const name = row.code + " · " + row.term;
+        return (
+          <View
+            key={row.term + "/" + row.code}
+            className="gap-1 border-t border-border pt-2"
+          >
+            <View className="flex-row items-center gap-2">
+              <Label strong className="flex-1 text-primary">
+                {name}
+              </Label>
+              {row.reason === "ready" && (
+                <IconAction
+                  icon={checked ? "check-square" : "square"}
+                  role="checkbox"
+                  accessibilityState={{ checked }}
+                  label={(rtl ? "تحديد السجل" : "Select record") + " · " + name}
+                  onPress={() =>
+                    setSelected((rows) =>
+                      rows.includes(row)
+                        ? rows.filter((item) => item !== row)
+                        : [...rows, row],
+                    )
+                  }
+                />
+              )}
+            </View>
+            <RecordSummary row={row} reviewedAt={reviewedAt} />
+            {row.reason !== "ready" && (
+              <Label>
+                {row.reason === "existing"
+                  ? rtl
+                    ? "موجود مسبقاً"
+                    : "Already saved"
+                  : rtl
+                    ? "تعارض يحتاج مراجعة يدوية"
+                    : "Conflict requires manual review"}
+              </Label>
+            )}
+          </View>
+        );
+      })}
+      <View className="flex-row items-center gap-2">
+        <Action
+          className="flex-1"
+          icon="check"
+          disabled={!selected.length}
+          onPress={() => save(selected)}
         >
-          <Label strong>
-            {row.code} · {row.term}
-          </Label>
-          <RecordSummary row={row} reviewedAt={reviewedAt} />
-          {row.reason === "ready" ? (
-            <Action
-              accessibilityState={{ selected: selected.includes(row) }}
-              variant={selected.includes(row) ? "secondary" : "outline"}
-              onPress={() =>
-                setSelected(
-                  selected.includes(row)
-                    ? selected.filter((r) => r !== row)
-                    : [...selected, row],
-                )
-              }
-            >
-              {selected.includes(row)
-                ? rtl
-                  ? "إلغاء التحديد"
-                  : "Deselect"
-                : rtl
-                  ? "تحديد"
-                  : "Select"}
-            </Action>
-          ) : (
-            <Label>
-              {row.reason === "existing"
-                ? rtl
-                  ? "موجود مسبقاً"
-                  : "Already saved"
-                : rtl
-                  ? "تعارض يحتاج مراجعة يدوية"
-                  : "Conflict requires manual review"}
-            </Label>
-          )}
-        </View>
-      ))}
-      <Action
-        icon="check"
-        disabled={!selected.length}
-        onPress={() => save(selected)}
-      >
-        {(rtl ? "حفظ المحدد" : "Save selection") + " · " + selected.length}
-      </Action>
-      <Action
-        variant="outline"
-        onPress={() => {
-          setBatch(undefined);
-          setSelected([]);
-          setTutors(false);
-          setZone("");
-        }}
-      >
-        {rtl ? "معاينة جدول آخر" : "Review another table"}
-      </Action>
+          {(rtl ? "حفظ المحدد" : "Save selection") + " · " + selected.length}
+        </Action>
+        <IconAction
+          icon="refresh-cw"
+          label={rtl ? "معاينة جدول آخر" : "Review another table"}
+          onPress={() => {
+            setBatch(undefined);
+            setSelected([]);
+            setTutors(false);
+            setZone("");
+          }}
+        />
+      </View>
     </>
   );
 }

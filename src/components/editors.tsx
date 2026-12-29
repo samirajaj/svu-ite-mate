@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { View, useWindowDimensions } from "react-native";
+import { ToastAndroid, View, useWindowDimensions } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { ChoiceField, type Choice } from "./ChoiceField";
+import { Detail } from "./Identity";
 import { Button } from "./ui/button";
 import { cn } from "../lib/utils";
 import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
@@ -98,7 +99,8 @@ function EventKind({
             role="radio"
             variant="ghost"
             className={cn(
-              "flex-1 flex-col gap-1 rounded-none px-0 py-2",
+              "flex-1 gap-1 rounded-none px-0 py-2",
+              column < 116 * fontScale && "flex-col",
               checked ? "border-b-2 border-primary" : "border-b border-border",
             )}
             accessibilityLabel={option.label}
@@ -147,6 +149,13 @@ export function EventForm({
       ),
   );
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const shortDate = date.toLocaleDateString(locale, { dateStyle: "medium" });
+  const fullDate = date.toLocaleDateString(locale, { dateStyle: "full" });
+  const time = date.toLocaleTimeString(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
   function pick(mode: "date" | "time") {
     DateTimePickerAndroid.open({
       value: date,
@@ -194,22 +203,33 @@ export function EventForm({
         onChangeText={setLocation}
         maxLength={140}
       />
-      <Label>
-        {t.zone} · {zone}
-      </Label>
-      <Action icon="calendar" variant="outline" onPress={() => pick("date")}>
-        {t.date +
-          " · " +
-          date.toLocaleDateString(locale, { dateStyle: "full" })}
-      </Action>
-      <Action icon="clock" variant="outline" onPress={() => pick("time")}>
-        {t.time +
-          " · " +
-          date.toLocaleTimeString(locale, {
-            timeStyle: "short",
-            hour12: false,
-          })}
-      </Action>
+      <View className="gap-2">
+        <View className="flex-row flex-wrap gap-2">
+          <Action
+            icon="calendar"
+            variant="outline"
+            className="grow basis-44 px-3"
+            accessibilityLabel={t.date + " · " + fullDate}
+            onLongPress={() =>
+              ToastAndroid.show(t.date + " · " + fullDate, ToastAndroid.SHORT)
+            }
+            onPress={() => pick("date")}
+          >
+            {shortDate}
+          </Action>
+          <Action
+            icon="clock"
+            variant="outline"
+            className="grow basis-28 px-3"
+            accessibilityLabel={t.time + " · " + time}
+            onLongPress={() => ToastAndroid.show(t.time, ToastAndroid.SHORT)}
+            onPress={() => pick("time")}
+          >
+            {time}
+          </Action>
+        </View>
+        <Detail icon="globe">{t.zone + " · " + zone}</Detail>
+      </View>
       <Action
         icon="check"
         disabled={!title.trim()}
