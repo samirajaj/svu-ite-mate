@@ -13,7 +13,7 @@ export function Wordmark() {
       <View className={dark ? "rounded-md bg-white p-1" : "p-1"}>
         <Image
           source={require("../../assets/brand/signature.png")}
-          className="h-11 w-10"
+          className="h-8 w-7"
           resizeMode="contain"
           accessible={false}
         />

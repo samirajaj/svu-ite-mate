@@ -30,13 +30,9 @@ export function Label({
   brand?: boolean;
 }) {
   const { rtl, fonts } = useDisplay();
-  const family = brand
-    ? "Roman"
-    : display
-      ? rtl
-        ? "Naskh"
-        : "Roman"
-      : (rtl ? "Arabic" : "Latin") + (strong ? "Bold" : "");
+  const language = rtl && !brand ? "Arabic" : "Latin";
+  const family =
+    language + (brand || display ? "Heading" : strong ? "Bold" : "");
   // Android aligns to the start edge of the inherited layout direction.
   // Forcing text-right here would mirror RTL paragraphs a second time.
   return (
@@ -51,11 +47,12 @@ export function Field({
   label,
   ...props
 }: ComponentProps<typeof Input> & { label: string }) {
-  const { rtl } = useDisplay();
+  const { rtl, fonts } = useDisplay();
   return (
     <View className="gap-1">
       <Label strong>{label}</Label>
       <Input
+        style={fonts ? { fontFamily: rtl ? "Arabic" : "Latin" } : undefined}
         accessibilityLabel={label}
         autoCorrect={false}
         textAlign={rtl ? "right" : "left"}

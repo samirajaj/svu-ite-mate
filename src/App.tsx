@@ -12,7 +12,7 @@ import { getLocales } from "expo-localization";
 import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
-import { Cinzel_600SemiBold } from "@expo-google-fonts/cinzel/600SemiBold";
+import { Lora_700Bold } from "@expo-google-fonts/lora/700Bold";
 import { NotoNaskhArabic_700Bold } from "@expo-google-fonts/noto-naskh-arabic/700Bold";
 import { NotoSansArabic_400Regular } from "@expo-google-fonts/noto-sans-arabic/400Regular";
 import { NotoSansArabic_600SemiBold } from "@expo-google-fonts/noto-sans-arabic/600SemiBold";
@@ -54,8 +54,8 @@ export default function App() {
     ArabicBold: NotoSansArabic_600SemiBold,
     Latin: SourceSans3_400Regular,
     LatinBold: SourceSans3_600SemiBold,
-    Naskh: NotoNaskhArabic_700Bold,
-    Roman: Cinzel_600SemiBold,
+    ArabicHeading: NotoNaskhArabic_700Bold,
+    LatinHeading: Lora_700Bold,
   });
   useEffect(() => {
     if (fonts || fontError) SplashScreen.hide();
