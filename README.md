@@ -12,11 +12,14 @@ See the [public website](https://github.com/samirajaj/svu-ite-mate-web) and the 
 
 ## Current preview
 
-| Arabic schedule                                          | English schedule                                          | Arabic import                                                 | English import                                                 |
-| -------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------- |
-| ![Upcoming exam in Arabic](docs/screens/schedule-ar.png) | ![Upcoming exam in English](docs/screens/schedule-en.png) | ![Class import options in Arabic](docs/screens/import-ar.png) | ![Class import options in English](docs/screens/import-en.png) |
+| Schedule                                                  | Event editor                                                 | Report picker                                          |
+| --------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------ |
+| ![Upcoming exam in Arabic](docs/screens/schedule-ar.png)  | ![Lecture selected in Arabic](docs/screens/event-ar.png)     | ![Arabic report options](docs/screens/reports-ar.png)  |
+| ![Upcoming exam in English](docs/screens/schedule-en.png) | ![Assignment selected in English](docs/screens/event-en.png) | ![English report options](docs/screens/reports-en.png) |
 
-Captured on a clean Android 15 emulator with fictional records. The [offline test run](https://github.com/samirajaj/svu-ite-mate/actions/runs/52469536473) created a course and exam, switched to Arabic, stopped the app and confirmed the saved schedule after reopening. The [verification guide](docs/verification.md) lists checks that still require a physical device.
+View the import form in [Arabic](docs/screens/import-ar.png) or [English](docs/screens/import-en.png).
+
+Captured with fictional records on a clean Android 15 emulator. The [offline test run](https://github.com/samirajaj/svu-ite-mate/actions/runs/52475174968) exercised report selection, explicit time zone choice, event creation and persistence after restarting in Arabic. The [verification guide](docs/verification.md) lists checks that still require a physical device.
 
 ## Features
 
