@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.1.0](https://github.com/samirajaj/svu-ite-mate/releases/tag/v0.1.0) · 2026-12-29
 
 - Added a bilingual offline course and event planner for Android with local appearance preferences.
 - Added SQLite migrations, assignment submission tracking and overlapping exam detection.
