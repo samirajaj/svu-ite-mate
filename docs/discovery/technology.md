@@ -21,7 +21,7 @@ Use strict TypeScript, locked dependencies and minimal local state. Inspect the 
 
 Build the identity around a readable academic timetable. Give each event one aligned time column, a full course name, a smaller isolated code and the next action. Expand the row for original values, source and reminders. Use a quiet paper background, dark ink, deep blue for focus and a restrained warm highlight for upcoming work. Pair urgency with language and an icon. Avoid promotional statistics, gradients, repeated card grids and ornamental analytics.
 
-Test locally bundled [IBM Plex Sans Arabic](https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic) with [IBM Plex Sans](https://github.com/IBM/plex), including the applicable font license. Check letter joining, diacritics, numeral width, fallback and line height at large sizes. The supplied university image is a color reference. Use an original independent mark and a non-affiliation statement in both languages. Do not copy the university seal or imply endorsement.
+The [visual identity decision](../visual-identity.md) supersedes the initial font and artwork proposal. Check letter joining, diacritics, numeral width, fallback and line height at large sizes. Pair the supplied university signature with an independent project name and a non-affiliation statement in both languages. Review permissions for the planned distribution.
 
 ### Web component policy
 

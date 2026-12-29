@@ -2,11 +2,13 @@
 
 [![Quality](https://github.com/samirajaj/svu-ite-mate/actions/workflows/quality.yml/badge.svg)](https://github.com/samirajaj/svu-ite-mate/actions/workflows/quality.yml)
 [![Android smoke test](https://github.com/samirajaj/svu-ite-mate/actions/workflows/android-smoke.yml/badge.svg)](https://github.com/samirajaj/svu-ite-mate/actions/workflows/android-smoke.yml)
-[![License](https://img.shields.io/badge/license-MIT-075c60)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-005a82)](LICENSE)
 
 An offline-first Android companion for Information Technology Engineering students at the Syrian Virtual University. Keep courses, deadlines and exam times together without a university login or cloud account.
 
 Independent open-source project by Samir Ajaj. No affiliation with or endorsement by the university. No production release is available.
+
+See the [public website](https://github.com/samirajaj/svu-ite-mate-web) and the [visual identity and usage notes](docs/visual-identity.md).
 
 ## Current preview
 
@@ -14,7 +16,7 @@ Independent open-source project by Samir Ajaj. No affiliation with or endorsemen
 | -------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------- |
 | ![Upcoming exam in Arabic](docs/screens/schedule-ar.png) | ![Upcoming exam in English](docs/screens/schedule-en.png) | ![Class import options in Arabic](docs/screens/import-ar.png) | ![Class import options in English](docs/screens/import-en.png) |
 
-Captured on a clean Android 15 emulator with fictional records. The [offline test run](https://github.com/samirajaj/svu-ite-mate/actions/runs/52343444777) created a course and exam, switched to Arabic, stopped the app and confirmed the saved schedule after reopening. The [verification guide](docs/verification.md) lists checks that still require a physical device.
+Captured on a clean Android 15 emulator with fictional records. The [offline test run](https://github.com/samirajaj/svu-ite-mate/actions/runs/52469536473) created a course and exam, switched to Arabic, stopped the app and confirmed the saved schedule after reopening. The [verification guide](docs/verification.md) lists checks that still require a physical device.
 
 ## Features
 

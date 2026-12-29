@@ -8,3 +8,5 @@
 - Added My Classes import with optional instructor details, weekly session grouping and duplicate detection.
 - Added Exam Time Table support for compact and tab-separated copies, reconciliation of empty venues and a limited offline address directory.
 - Added synthetic import fixtures, time-zone tests and automated Android assembly checks.
+- Added a launcher icon, adaptive artwork and splash screen with locally bundled reading and heading fonts.
+- Redesigned the agenda, countdown and import controls with labeled icon actions and long-press hints.
