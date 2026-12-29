@@ -10,3 +10,4 @@
 - Added synthetic import fixtures, time-zone tests and automated Android assembly checks.
 - Added a launcher icon, adaptive artwork and splash screen with locally bundled reading and heading fonts.
 - Redesigned the agenda, countdown and import controls with labeled icon actions and long-press hints.
+- Replaced crowded report buttons with a bilingual selection sheet and made the event type control adapt to larger text.

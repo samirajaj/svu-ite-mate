@@ -68,6 +68,42 @@ def fill(index, value):
         time.sleep(0.5)
 
 
+def check_report_picker(arabic=False):
+    label = "نوع التقرير" if arabic else "Report type"
+    trigger = f"{label} · My Classes"
+    locale = "ar" if arabic else "en"
+    tap("استيراد جدول" if arabic else "Import a table")
+    wait_for(trigger)
+    capture(f"import-{locale}")
+    tap(trigger)
+    wait_for("Exam Time Table")
+    wait_for("Assessment")
+    capture(f"reports-{locale}")
+
+    # Back dismisses the sheet without leaving the form.
+    shell("input", "keyevent", "KEYCODE_BACK")
+    wait_for(trigger)
+    if arabic:
+        tap(trigger)
+        tap("Assessment")
+        wait_for(f"{label} · Assessment")
+        wait_for("Asia/Damascus")
+        capture("assessment-ar")
+    else:
+        fill(0, "Course")
+        tap(trigger)
+        tap("Exam Time Table")
+        wait_for(f"{label} · Exam Time Table")
+        if "Course" not in wait_for("Table contents", field_index=0).get("text", ""):
+            raise RuntimeError("Changing a report discarded the pasted text")
+        if wait_for("Preview").get("enabled") != "false":
+            raise RuntimeError("A report time zone must be chosen explicitly")
+        tap("Asia/Damascus")
+        if wait_for("Preview").get("enabled") != "true":
+            raise RuntimeError("Selecting a zone did not enable preview")
+    shell("input", "keyevent", "KEYCODE_BACK")
+
+
 def add_example():
     tap("Add course")
     fill(0, "S26")
@@ -75,6 +111,10 @@ def add_example():
     fill(2, "Networks")
     tap("Save")
     tap("Add date Networks")
+    tap("Assignment")
+    wait_for("Lecture")
+    capture("event-en")
+    tap("Exam")
     fill(0, "Midterm")
     fill(1, "Auditorium")
     tap("Save")
@@ -102,10 +142,7 @@ def verify():
         wait_for("Add course", 80)
         time.sleep(2)
         capture("home-en")
-        tap("Import a table")
-        wait_for("My Classes")
-        capture("import-en")
-        shell("input", "keyevent", "KEYCODE_BACK")
+        check_report_picker()
         add_example()
         capture("schedule-en")
         tap("العربية")
@@ -115,9 +152,11 @@ def verify():
         wait_for("جدولي")
         wait_for("Midterm")
         capture("schedule-ar")
-        tap("استيراد جدول")
-        wait_for("My Classes")
-        capture("import-ar")
+        tap("إضافة موعد Networks")
+        tap("محاضرة")
+        capture("event-ar")
+        shell("input", "keyevent", "KEYCODE_BACK")
+        check_report_picker(arabic=True)
         print("Offline launch, course, exam, RTL switch and persistence passed")
     except Exception:
         capture("failure")

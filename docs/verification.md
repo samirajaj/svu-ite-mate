@@ -10,6 +10,8 @@ Run `npm run check`, `npx expo install --check` and `npm run build:android` afte
 
 The [Android smoke test](../.github/workflows/android-smoke.yml) runs on relevant main-branch changes or by manual dispatch. It builds a temporary x86_64 APK with bundled JavaScript and the generated debug key. The runner starts a clean Android 15 emulator, installs the preview, enables airplane mode and disables Wi-Fi and mobile data. The [script](../tests/android_smoke.py) checks cold launch, the import screen, creating a fictional registration and exam, switching to Arabic, and persistence of both records and language after a forced stop.
 
+The same run opens the report chooser in both languages and uses Android Back to dismiss it. A synthetic field value checks that changing reports preserves pasted text. The exam preview must stay disabled until a time zone is chosen. Review the event type indicator, selected report, safe area and text alignment in both directions. On narrow screens or with enlarged text, the event type control should use the same sheet as the report chooser.
+
 Only screenshots from that disposable emulator are retained for three days. No APK, database or view hierarchy is uploaded. Review screenshots before using them in documentation. The workflow does not validate a physical phone, production signing, or backup recovery.
 
 ## Before a pilot with personal records

@@ -1,13 +1,45 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Action, IconAction, Label, Field, useDisplay } from "./controls";
+import Feather from "@expo/vector-icons/Feather";
+import { Action, Label, Field, useDisplay } from "./controls";
+import { Button } from "./ui/button";
+import { ChoiceField, type Choice } from "./ChoiceField";
 import { Meetings, Venue } from "./UniversityDetails";
 import { preview, previewTimetable, type Selection } from "../data/assessments";
 import { classes } from "../data/university";
 import type { Plan } from "../data/planner";
 
-const reports = ["My Classes", "Exam Time Table", "Assessment"] as const;
-type Report = (typeof reports)[number];
+type Report = "My Classes" | "Exam Time Table" | "Assessment";
+
+function reports(rtl: boolean): Choice<Report>[] {
+  return [
+    {
+      value: "My Classes",
+      label: "My Classes",
+      icon: "book-open",
+      description: rtl
+        ? "مقرراتك وشُعبك ومواعيد المحاضرات كما وردت في الجدول."
+        : "Courses, sections and weekly times as listed in the report.",
+    },
+    {
+      value: "Exam Time Table",
+      label: "Exam Time Table",
+      icon: "calendar",
+      description: rtl
+        ? "مواعيد الامتحانات ومراكز النفاذ."
+        : "Exam dates, times and telecenters.",
+    },
+    {
+      value: "Assessment",
+      label: "Assessment",
+      icon: "clipboard",
+      description: rtl
+        ? "الامتحانات النهائية القادمة بحالة Checking فقط."
+        : "Upcoming final exams with Checking status only.",
+    },
+  ];
+}
+
 type Batch = { candidates: Selection[]; archived: number; skipped: number };
 
 function RecordSummary({
@@ -57,7 +89,7 @@ export function UniversityImport({
   plan: Plan;
   save: (rows: Selection[]) => void;
 }) {
-  const { rtl, t } = useDisplay();
+  const { rtl, t, ink } = useDisplay();
   const [report, setReport] = useState<Report>("My Classes");
   const [text, setText] = useState("");
   const [zone, setZone] = useState("");
@@ -97,64 +129,61 @@ export function UniversityImport({
         >
           {t.importTable}
         </Label>
-        <View className="flex-row flex-wrap gap-2">
-          {reports.map((value) => (
-            <Action
-              key={value}
-              variant={report === value ? "default" : "outline"}
-              className="px-3"
-              accessibilityState={{ selected: report === value }}
-              onPress={() => {
-                setReport(value);
-                setError(false);
-                setTutors(false);
-                setZone("");
-              }}
-            >
-              {value}
-            </Action>
-          ))}
-        </View>
-        <Label>
-          {rtl
-            ? "انسخ الجدول من عناوين الأعمدة فقط، دون بيانات الحساب. تتم المعالجة على هاتفك."
-            : "Paste the table starting at the column headings. Exclude all account details. Processing stays on your phone."}
-        </Label>
-        <Field
-          label={rtl ? "نص الجدول" : "Table contents"}
-          multiline
-          autoComplete="off"
-          importantForAutofill="no"
-          className="h-36 bg-secondary/40"
-          textAlignVertical="top"
-          textAlign="left"
-          value={text}
-          onChangeText={setText}
+        <ChoiceField
+          label={rtl ? "نوع التقرير" : "Report type"}
+          value={report}
+          options={reports(rtl)}
+          onChange={(next) => {
+            setReport(next);
+            setError(false);
+            setTutors(false);
+            setZone("");
+          }}
         />
+        <View className="gap-2">
+          <Field
+            label={rtl ? "نص الجدول" : "Table contents"}
+            multiline
+            autoComplete="off"
+            importantForAutofill="no"
+            className="h-36 rounded-xl bg-secondary/40 px-3 py-3"
+            textAlignVertical="top"
+            textAlign="left"
+            value={text}
+            onChangeText={(value) => {
+              setText(value);
+              setError(false);
+            }}
+          />
+          <Label className="text-sm leading-6 text-muted-foreground">
+            {rtl
+              ? "ابدأ بعناوين الأعمدة واترك بيانات الحساب خارج الجدول. تتم المعالجة على هاتفك."
+              : "Start with the column headings and leave out account details. Processing stays on your phone."}
+          </Label>
+        </View>
         {report === "My Classes" ? (
-          <>
-            <View className="flex-row items-center gap-2">
-              <Label className="flex-1">
-                {rtl
-                  ? "حفظ أسماء المدرّسين وبيانات التواصل"
-                  : "Save instructor names and contacts"}
-              </Label>
-              <IconAction
-                icon={tutors ? "check-square" : "square"}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: tutors }}
-                label={
-                  rtl ? "تضمين بيانات المدرّسين" : "Include instructor details"
-                }
-                onPress={() => setTutors(!tutors)}
-              />
-            </View>
-            <Label className="text-sm text-muted-foreground">
+          <Button
+            variant="ghost"
+            className="justify-start px-0"
+            role="checkbox"
+            accessibilityState={{ checked: tutors }}
+            accessibilityLabel={
+              rtl ? "تضمين بيانات المدرّسين" : "Include instructor details"
+            }
+            onPress={() => setTutors(!tutors)}
+          >
+            <Feather
+              name={tutors ? "check-square" : "square"}
+              size={21}
+              color={ink}
+              accessible={false}
+            />
+            <Label className="flex-1 text-base">
               {rtl
-                ? "تُحفظ أوقات الجلسات كما وردت في الجدول."
-                : "Weekly sessions keep the times shown in your report."}
+                ? "حفظ أسماء المدرّسين وبيانات التواصل"
+                : "Save instructor names and contacts"}
             </Label>
-          </>
+          </Button>
         ) : (
           <>
             {report === "Assessment" && (
@@ -164,26 +193,39 @@ export function UniversityImport({
                   : "Only upcoming Checking finals are eligible. Grades are not saved."}
               </Label>
             )}
-            <Label>
-              {rtl
-                ? "تحقّق من توقيت الجدول في إعلان الجامعة ثم اختره"
-                : "Check the time basis in the university notice before choosing"}
-            </Label>
-            {[
-              ...new Set([
-                "Asia/Damascus",
-                Intl.DateTimeFormat().resolvedOptions().timeZone,
-              ]),
-            ].map((z) => (
-              <Action
-                key={z}
-                variant={zone === z ? "default" : "outline"}
-                accessibilityState={{ selected: zone === z }}
-                onPress={() => setZone(z)}
-              >
-                {z}
-              </Action>
-            ))}
+            <View role="radiogroup" className="gap-1">
+              <Label strong>
+                {rtl
+                  ? "اختر التوقيت الوارد في إعلان الجامعة"
+                  : "Select the time zone in your university notice"}
+              </Label>
+              {[
+                ...new Set([
+                  "Asia/Damascus",
+                  Intl.DateTimeFormat().resolvedOptions().timeZone,
+                ]),
+              ].map((z) => (
+                <Button
+                  key={z}
+                  role="radio"
+                  variant="ghost"
+                  className="justify-start px-0"
+                  accessibilityLabel={z}
+                  accessibilityState={{ checked: zone === z }}
+                  onPress={() => setZone(z)}
+                >
+                  <Feather
+                    name={zone === z ? "check-circle" : "circle"}
+                    size={20}
+                    color={ink}
+                    accessible={false}
+                  />
+                  <Label className="shrink text-base" strong={zone === z}>
+                    {z}
+                  </Label>
+                </Button>
+              ))}
+            </View>
           </>
         )}
         {error && (

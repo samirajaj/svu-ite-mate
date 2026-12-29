@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { View, useWindowDimensions } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
+import { ChoiceField, type Choice } from "./ChoiceField";
+import { Button } from "./ui/button";
+import { cn } from "../lib/utils";
 import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { Action, Field, Label, useDisplay } from "./controls";
 import type { Course, Entry } from "../data/planner";
@@ -52,6 +56,74 @@ export function CourseForm({
         {t.save}
       </Action>
     </>
+  );
+}
+
+function EventKind({
+  value,
+  onChange,
+}: {
+  value: Entry["kind"];
+  onChange: (value: Entry["kind"]) => void;
+}) {
+  const { t, rtl, ink } = useDisplay();
+  const { width, fontScale } = useWindowDimensions();
+  const label = rtl ? "نوع الموعد" : "Event type";
+  const options: Choice<Entry["kind"]>[] = [
+    { value: "exam", label: t.exam, icon: "file-text" },
+    { value: "assignment", label: t.assignment, icon: "check-square" },
+    { value: "lecture", label: t.lecture, icon: "book-open" },
+  ];
+
+  // Reserve room for each label at the user's preferred text size.
+  const column = (Math.min(width, 672) - 40) / options.length;
+  if (column < 92 * fontScale) {
+    return (
+      <ChoiceField
+        options={options}
+        label={label}
+        value={value}
+        onChange={onChange}
+      />
+    );
+  }
+
+  return (
+    <View role="radiogroup" accessibilityLabel={label} className="flex-row">
+      {options.map((option) => {
+        const checked = option.value === value;
+        return (
+          <Button
+            key={option.value}
+            role="radio"
+            variant="ghost"
+            className={cn(
+              "flex-1 flex-col gap-1 rounded-none px-0 py-2",
+              checked ? "border-b-2 border-primary" : "border-b border-border",
+            )}
+            accessibilityLabel={option.label}
+            accessibilityState={{ checked }}
+            onPress={() => onChange(option.value)}
+          >
+            <Feather
+              name={option.icon}
+              size={19}
+              color={ink}
+              accessible={false}
+            />
+            <Label
+              strong={checked}
+              className={cn(
+                "text-center text-base",
+                checked ? "text-primary" : "text-muted-foreground",
+              )}
+            >
+              {option.label}
+            </Label>
+          </Button>
+        );
+      })}
+    </View>
   );
 }
 
@@ -108,18 +180,7 @@ export function EventForm({
       {entry ? (
         <Label>{t[kind]}</Label>
       ) : (
-        <View className="flex-row flex-wrap gap-2">
-          {(["exam", "assignment", "lecture"] as const).map((value) => (
-            <Action
-              key={value}
-              variant={value === kind ? "default" : "outline"}
-              accessibilityState={{ selected: value === kind }}
-              onPress={() => setKind(value)}
-            >
-              {t[value]}
-            </Action>
-          ))}
-        </View>
+        <EventKind value={kind} onChange={setKind} />
       )}
       <Field
         label={t.title}
