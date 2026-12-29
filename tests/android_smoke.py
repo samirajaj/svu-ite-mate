@@ -70,15 +70,15 @@ def fill(index, value):
 
 def add_example():
     tap("Add course")
-    fill(0, "S80")
-    fill(1, "DEMO901")
+    fill(0, "S26")
+    fill(1, "NET101")
     fill(2, "Networks")
     tap("Save")
     tap("Add date Networks")
-    fill(0, "Practice")
-    fill(1, "Campus")
+    fill(0, "Midterm")
+    fill(1, "Auditorium")
     tap("Save")
-    wait_for("Practice")
+    wait_for("Midterm")
 
 
 def launch():
@@ -113,7 +113,7 @@ def verify():
         shell("am", "force-stop", APP)
         launch()
         wait_for("جدولي")
-        wait_for("Practice")
+        wait_for("Midterm")
         capture("schedule-ar")
         tap("استيراد جدول")
         wait_for("My Classes")

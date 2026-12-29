@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Action, Label, Field, useDisplay } from "./controls";
+import { Action, IconAction, Label, Field, useDisplay } from "./controls";
 import { Meetings, Venue } from "./UniversityDetails";
 import { preview, previewTimetable, type Selection } from "../data/assessments";
 import { classes } from "../data/university";
@@ -90,14 +90,19 @@ export function UniversityImport({
   if (!batch)
     return (
       <>
-        <Label strong className="text-2xl leading-10">
+        <Label
+          role="heading"
+          display
+          className="text-3xl leading-[52px] text-primary"
+        >
           {t.importTable}
         </Label>
         <View className="flex-row flex-wrap gap-2">
           {reports.map((value) => (
             <Action
               key={value}
-              variant={report === value ? "secondary" : "outline"}
+              variant={report === value ? "default" : "outline"}
+              className="px-3"
               accessibilityState={{ selected: report === value }}
               onPress={() => {
                 setReport(value);
@@ -116,11 +121,11 @@ export function UniversityImport({
             : "Paste the table starting at the column headings. Exclude all account details. Processing stays on your phone."}
         </Label>
         <Field
-          label={report}
+          label={rtl ? "نص الجدول" : "Table contents"}
           multiline
           autoComplete="off"
           importantForAutofill="no"
-          className="h-40"
+          className="h-36 bg-secondary/40"
           textAlignVertical="top"
           textAlign="left"
           value={text}
@@ -128,24 +133,27 @@ export function UniversityImport({
         />
         {report === "My Classes" ? (
           <>
-            <Label>
+            <View className="flex-row items-center gap-2">
+              <Label className="flex-1">
+                {rtl
+                  ? "حفظ أسماء المدرّسين وبيانات التواصل"
+                  : "Save instructor names and contacts"}
+              </Label>
+              <IconAction
+                icon={tutors ? "check-square" : "square"}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: tutors }}
+                label={
+                  rtl ? "تضمين بيانات المدرّسين" : "Include instructor details"
+                }
+                onPress={() => setTutors(!tutors)}
+              />
+            </View>
+            <Label className="text-sm text-muted-foreground">
               {rtl
-                ? "تُحفظ الشعبة وأوقات الجلسات دون إنشاء مواعيد متكررة. بيانات المدرّسين اختيارية."
-                : "Save class and session times without generating dated events. Instructor details are optional."}
+                ? "تُحفظ أوقات الجلسات كما وردت في الجدول."
+                : "Weekly sessions keep the times shown in your report."}
             </Label>
-            <Action
-              variant={tutors ? "secondary" : "outline"}
-              accessibilityState={{ selected: tutors }}
-              onPress={() => setTutors(!tutors)}
-            >
-              {tutors
-                ? rtl
-                  ? "استبعاد بيانات المدرّسين"
-                  : "Exclude instructor details"
-                : rtl
-                  ? "تضمين الأسماء وحسابات المدرّسين"
-                  : "Include instructor names and contacts"}
-            </Action>
           </>
         ) : (
           <>
@@ -169,7 +177,7 @@ export function UniversityImport({
             ].map((z) => (
               <Action
                 key={z}
-                variant={zone === z ? "secondary" : "outline"}
+                variant={zone === z ? "default" : "outline"}
                 accessibilityState={{ selected: zone === z }}
                 onPress={() => setZone(z)}
               >
@@ -186,6 +194,7 @@ export function UniversityImport({
           </Label>
         )}
         <Action
+          icon="eye"
           disabled={!text.trim() || (report !== "My Classes" && !zone)}
           onPress={inspect}
         >
@@ -256,7 +265,11 @@ export function UniversityImport({
           )}
         </View>
       ))}
-      <Action disabled={!selected.length} onPress={() => save(selected)}>
+      <Action
+        icon="check"
+        disabled={!selected.length}
+        onPress={() => save(selected)}
+      >
         {(rtl ? "حفظ المحدد" : "Save selection") + " · " + selected.length}
       </Action>
       <Action

@@ -17,7 +17,11 @@ export function CourseForm({
   const [name, setName] = useState("");
   return (
     <>
-      <Label strong className="text-2xl leading-10">
+      <Label
+        display
+        role="heading"
+        className="text-2xl leading-[46px] text-primary"
+      >
         {t.add}
       </Label>
       <Field
@@ -41,6 +45,7 @@ export function CourseForm({
         onChangeText={setName}
       />
       <Action
+        icon="check"
         disabled={!name.trim() || !code.trim() || !term.trim()}
         onPress={() => save({ term, code, name })}
       >
@@ -90,7 +95,11 @@ export function EventForm({
   }
   return (
     <>
-      <Label strong className="text-2xl leading-10">
+      <Label
+        display
+        role="heading"
+        className="text-2xl leading-[46px] text-primary"
+      >
         {course.name}
       </Label>
       <Label>
@@ -103,7 +112,7 @@ export function EventForm({
           {(["exam", "assignment", "lecture"] as const).map((value) => (
             <Action
               key={value}
-              variant={value === kind ? "secondary" : "outline"}
+              variant={value === kind ? "default" : "outline"}
               accessibilityState={{ selected: value === kind }}
               onPress={() => setKind(value)}
             >
@@ -127,12 +136,12 @@ export function EventForm({
       <Label>
         {t.zone} · {zone}
       </Label>
-      <Action variant="outline" onPress={() => pick("date")}>
+      <Action icon="calendar" variant="outline" onPress={() => pick("date")}>
         {t.date +
           " · " +
           date.toLocaleDateString(locale, { dateStyle: "full" })}
       </Action>
-      <Action variant="outline" onPress={() => pick("time")}>
+      <Action icon="clock" variant="outline" onPress={() => pick("time")}>
         {t.time +
           " · " +
           date.toLocaleTimeString(locale, {
@@ -141,6 +150,7 @@ export function EventForm({
           })}
       </Action>
       <Action
+        icon="check"
         disabled={!title.trim()}
         onPress={() =>
           save({
